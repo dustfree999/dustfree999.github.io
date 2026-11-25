@@ -3,742 +3,1049 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1d2431">
-<title>流年校区 · 大学四年像素手记</title>
+<meta name="theme-color" content="#17251d">
+<title>青禾大学 · 四年物语</title>
 <style>
-/* 流年校区 — 单文件像素校园：墨蓝夜空 / 苔绿草地 / 奶油石阶 / 南瓜橙落日 */
 :root{
-  --ink:#20283a; --ink-soft:#495469; --paper:#f4ead5; --paper-2:#fff8e8;
-  --moss:#6f9358; --moss-deep:#456a45; --sky:#8ecbd7;
-  --pumpkin:#d8783f; --gold:#f1bc58;
-  --shadow:0 10px 0 rgba(32,40,58,.18),0 24px 60px rgba(32,40,58,.18);
+  --night:#13221b;--night-2:#21392a;--forest:#33553a;--moss:#7fa05b;
+  --cream:#f6e8c7;--paper:#fff4d8;--ink:#27372b;--muted:#7d8b78;
+  --gold:#f3c75e;--orange:#d9793e;--rose:#d98b91;--sky:#8fc5c4;
+  --line:rgba(246,232,199,.24);--shadow:0 24px 70px rgba(3,12,7,.5);
 }
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
+html,body{min-height:100%}
 body{
-  font-family:"Trebuchet MS","Microsoft YaHei",system-ui,sans-serif;
-  color:var(--ink);
+  margin:0;display:grid;place-items:center;padding:16px;
+  color:var(--cream);font-family:"Courier New","Microsoft YaHei",monospace;
   background:
-    radial-gradient(circle at 18% 12%,rgba(241,188,88,.22),transparent 31rem),
-    radial-gradient(circle at 84% 88%,rgba(110,147,88,.3),transparent 34rem),#dce6d3;
-  overflow-x:hidden;-webkit-tap-highlight-color:transparent;
+    radial-gradient(circle at 50% 34%,rgba(108,144,88,.22),transparent 42rem),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px),
+    linear-gradient(160deg,#14241c,#0d1813 70%);
+  overflow-x:hidden;
 }
-body::before{
-  content:"";position:fixed;inset:0;z-index:30;pointer-events:none;opacity:.17;
-  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(32,40,58,.11) 3px 4px);
-  mix-blend-mode:multiply;
+body::before,body::after{
+  content:"";position:fixed;bottom:-20px;width:180px;height:120px;pointer-events:none;opacity:.24;
+  background:
+    linear-gradient(76deg,transparent 48%,#426440 49% 53%,transparent 54%) 0 0/34px 90px,
+    linear-gradient(104deg,transparent 48%,#426440 49% 53%,transparent 54%) 0 0/34px 90px;
 }
+body::before{left:0;transform:rotate(-8deg)}body::after{right:0;transform:scaleX(-1) rotate(-8deg)}
 button{font:inherit;color:inherit}
-button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--pumpkin);outline-offset:3px}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
-/* 页面骨架 */
-.shell{max-width:1240px;margin:auto;padding:22px 22px 40px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:16px}
-.brand{display:flex;align-items:center;gap:12px}
-.brand-mark{width:42px;height:42px;display:grid;place-items:center;flex:none;background:var(--ink);color:var(--gold);font-size:21px;box-shadow:4px 4px 0 var(--pumpkin)}
-.brand-title{font-size:19px;font-weight:900;letter-spacing:.08em;line-height:1.1}
-.brand-sub{font-size:11px;color:var(--ink-soft);letter-spacing:.18em;margin-top:4px}
-.top-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.mini-btn{border:2px solid var(--ink);background:var(--paper-2);padding:8px 13px;font-size:12px;font-weight:800;letter-spacing:.06em;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
-.mini-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
-.mini-btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
-.mini-btn.dark{background:var(--ink);color:var(--paper)}
+/* 游戏窗口 */
+.game-shell{
+  position:relative;width:min(1400px,calc(100vw - 32px),calc((100vh - 32px)*16/9));
+  aspect-ratio:16/9;overflow:hidden;background:#7c9b64;
+  border:4px solid #0c1711;box-shadow:0 0 0 3px #54734d,0 0 0 6px #0c1711,var(--shadow);
+  isolation:isolate;user-select:none;
+}
+#gameCanvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;cursor:crosshair}
+.screen-fx{position:absolute;inset:0;pointer-events:none;z-index:2}
+.screen-fx::before{
+  content:"";position:absolute;inset:0;opacity:.11;
+  background:repeating-linear-gradient(0deg,rgba(10,22,14,.4) 0 1px,transparent 1px 4px);
+}
+.screen-fx::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse at center,transparent 45%,rgba(8,20,12,.3) 100%);
+}
 
-/* 主布局 */
-.game-grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}
-.stage-card{position:relative;background:var(--paper);border:3px solid var(--ink);box-shadow:var(--shadow);overflow:hidden}
-.stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:var(--ink);color:var(--paper);font-size:11px;letter-spacing:.16em;font-weight:800}
-.stage-head span:last-child{color:var(--gold)}
-.screen-frame{position:relative;background:#8ecbd7;touch-action:none}
-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:crosshair}
+/* HUD */
+.hud-top{position:absolute;z-index:5;top:14px;left:16px;right:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none}
+.brand-chip{display:flex;align-items:center;gap:9px;padding:7px 10px 7px 7px;background:rgba(19,34,27,.91);border:2px solid var(--cream);box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+.crest{display:grid;place-items:center;width:29px;height:29px;background:var(--gold);color:var(--ink);font-size:18px;font-weight:900;border:2px solid var(--ink)}
+.brand-name{font-size:14px;font-weight:900;letter-spacing:.12em;line-height:1.05;text-shadow:2px 2px 0 #0c1711}
+.brand-sub{font-size:8px;letter-spacing:.19em;color:#bdcbb0;margin-top:4px}
+.hud-right{display:flex;gap:7px;align-items:stretch}
+.stat-chip{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 10px;background:rgba(19,34,27,.91);border:2px solid var(--cream);box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+.stat-icon{font-size:17px;color:var(--gold);line-height:1}
+.stat-copy{font-size:8px;letter-spacing:.12em;color:#bdcbb0;line-height:1.2}
+.stat-value{font-size:14px;font-weight:900;letter-spacing:.05em;color:var(--cream);text-shadow:1px 1px 0 #0c1711}
+.season-chip{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 10px;background:var(--cream);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+.season-glyph{display:grid;place-items:center;width:26px;height:26px;background:var(--orange);color:var(--paper);font-size:16px;font-weight:900;border:2px solid var(--ink)}
+.season-copy{font-size:8px;letter-spacing:.13em;line-height:1.2}
+.season-value{font-size:13px;font-weight:900;letter-spacing:.06em}
 
-/* 学年切换 */
-.year-tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--ink);border-top:3px solid var(--ink)}
-.year-tab{appearance:none;border:0;border-right:2px solid rgba(244,234,213,.18);background:#303a4e;color:#aeb8c8;padding:11px 4px 9px;cursor:pointer;text-align:center;font-weight:900;transition:background .15s,color .15s}
-.year-tab:last-child{border-right:0}
-.year-tab:hover{background:#3d4a61;color:var(--paper)}
-.year-tab.active{background:var(--paper);color:var(--ink)}
-.year-tab .tab-year{display:block;font-size:15px;letter-spacing:.08em}
-.year-tab .tab-season{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;margin-top:3px;opacity:.8}
-.year-tab .tab-progress{display:block;font-size:10px;margin-top:4px;color:var(--pumpkin)}
+/* 任务卡 */
+.quest-card{
+  position:absolute;z-index:5;top:78px;left:16px;width:214px;padding:12px 13px 11px;
+  background:rgba(255,244,216,.95);color:var(--ink);border:3px solid var(--ink);
+  box-shadow:5px 5px 0 rgba(12,23,17,.45);clip-path:polygon(0 5px,5px 5px,5px 0,calc(100% - 5px) 0,calc(100% - 5px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 5px) calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,5px calc(100% - 5px),0 calc(100% - 5px));
+}
+.quest-kicker{font-size:8px;font-weight:900;letter-spacing:.18em;color:#9b6d3d}
+.quest-card h2{margin:3px 0 2px;font-size:22px;letter-spacing:.08em;line-height:1.15}
+.quest-tagline{margin:0 0 9px;font-size:10px;color:#66755d;line-height:1.5}
+.quest-list{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.quest-item{display:flex;align-items:flex-start;gap:7px;font-size:10px;line-height:1.45}
+.quest-box{flex:none;width:11px;height:11px;margin-top:1px;border:2px solid #8e9a80;background:#fff9e9}
+.quest-item.done .quest-box{background:var(--moss);border-color:var(--forest);box-shadow:inset 0 0 0 2px #fff4d8}
+.quest-item.done span:last-child{color:#6d7c62;text-decoration:line-through}
+.quest-npc{margin-top:9px;padding-top:7px;border-top:1px dashed #b7b59d;font-size:9px;color:#8a6e4a}
 
-/* 侧栏 */
-.side{display:grid;gap:14px}
-.panel{background:var(--paper-2);border:3px solid var(--ink);box-shadow:0 8px 0 rgba(32,40,58,.14)}
-.panel-title{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border-bottom:2px solid var(--ink);font-size:12px;font-weight:900;letter-spacing:.12em}
-.panel-title small{font-size:10px;color:var(--ink-soft);letter-spacing:.04em}
-.panel-body{padding:13px}
-.season-copy{min-height:76px}
-.season-name{font-size:22px;font-weight:900;letter-spacing:.04em;margin-bottom:6px}
-.season-desc{font-size:12px;line-height:1.75;color:var(--ink-soft)}
-.hint-box{margin-top:10px;padding:9px 10px;background:#e8e0cb;border-left:4px solid var(--pumpkin);font-size:11px;line-height:1.65}
-.objectives{display:grid;gap:7px;margin-top:12px}
-.objective{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;background:#f0e8d6;border:2px solid transparent;font-size:11px;line-height:1.45}
-.objective.done{background:#e2eccd;border-color:#7f9d61;color:#4a643e}
-.objective .check{font-weight:900;color:var(--pumpkin)}
-.objective.done .check{color:#5d8346}
-.progress-row{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:7px}
-.progress-track{height:14px;background:#ddd3bd;border:2px solid var(--ink);padding:2px}
-.progress-fill{height:100%;width:0;background:repeating-linear-gradient(90deg,var(--pumpkin) 0 8px,#e69557 8px 12px);transition:width .3s}
-.memory-list{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:12px}
-.memory-pip{aspect-ratio:1;display:grid;place-items:center;background:#ded4bd;border:2px solid #bfb294;color:#a99d83;font-size:10px;font-weight:900}
-.memory-pip.found{background:var(--gold);border-color:var(--ink);color:var(--ink)}
-.notice{min-height:52px;padding:10px 12px;background:#263044;color:var(--paper);font-size:11px;line-height:1.6;letter-spacing:.02em}
-.notice b{color:var(--gold)}
-.controls{font-size:11px;line-height:1.9;color:var(--ink-soft)}
-.key{display:inline-block;min-width:20px;padding:0 4px;text-align:center;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-size:10px;font-weight:900;box-shadow:2px 2px 0 var(--ink)}
-.legend{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:8px;font-size:10px;color:var(--ink-soft)}
-.legend i{display:inline-block;width:9px;height:9px;margin-right:4px;vertical-align:-1px}
+/* 地点与交互提示 */
+.interact-prompt{
+  position:absolute;z-index:7;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);
+  display:flex;align-items:center;gap:8px;padding:7px 11px;
+  background:rgba(19,34,27,.94);border:2px solid var(--gold);box-shadow:4px 4px 0 rgba(0,0,0,.35);
+  font-size:11px;font-weight:900;letter-spacing:.03em;opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;
+}
+.interact-prompt.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.keycap{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;background:var(--cream);color:var(--ink);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font-size:11px}
+.weather-note{position:absolute;z-index:5;right:16px;top:68px;padding:6px 9px;background:rgba(19,34,27,.78);border-left:3px solid var(--gold);font-size:9px;letter-spacing:.08em;color:#e7e8cf;text-align:right;line-height:1.5}
 
-/* 底部日志 */
-.journal{margin-top:18px;background:var(--paper-2);border:3px solid var(--ink);box-shadow:0 8px 0 rgba(32,40,58,.14)}
-.journal-head{padding:11px 14px;border-bottom:2px solid var(--ink);font-size:12px;font-weight:900;letter-spacing:.12em;display:flex;justify-content:space-between}
-.journal-head span:last-child{font-size:10px;color:var(--ink-soft);letter-spacing:0}
-.journal-body{padding:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.log-card{border-left:4px solid var(--moss);padding:8px 10px;background:#f1e9d7;min-height:92px}
-.log-card.locked{opacity:.42;border-left-color:#a7a291}
-.log-card h4{margin:0 0 5px;font-size:11px;letter-spacing:.08em}
-.log-card p{margin:0;font-size:10px;line-height:1.65;color:var(--ink-soft)}
+/* 快捷栏 */
+.hotbar{
+  position:absolute;z-index:6;left:50%;bottom:14px;transform:translateX(-50%);
+  display:flex;align-items:stretch;gap:6px;padding:6px;
+  background:rgba(19,34,27,.94);border:3px solid var(--cream);box-shadow:5px 5px 0 rgba(0,0,0,.4);
+}
+.year-button,.tool-button{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:7px;
+  min-width:70px;height:48px;padding:5px 9px;border:2px solid #53664e;background:#263c2d;cursor:pointer;
+  transition:transform .12s,background .12s,border-color .12s;
+}
+.year-button:hover,.tool-button:hover{background:#36513a;border-color:#9aaf81;transform:translateY(-2px)}
+.year-button.active{background:var(--cream);color:var(--ink);border-color:var(--gold);box-shadow:inset 0 -4px 0 var(--gold)}
+.year-glyph{display:grid;place-items:center;width:26px;height:26px;border:2px solid currentColor;font-size:15px;font-weight:900}
+.year-copy{text-align:left;line-height:1.1}
+.year-name{display:block;font-size:10px;font-weight:900;letter-spacing:.08em}
+.year-count{display:block;margin-top:4px;font-size:8px;color:#9fb08f}
+.year-button.active .year-count{color:#7b7158}
+.tool-button{min-width:52px;flex-direction:column;gap:2px;font-size:8px;letter-spacing:.06em}
+.tool-icon{font-size:17px;line-height:1;color:var(--gold)}
+.tool-button.off .tool-icon{color:#7f8f78}
+.hotbar-divider{width:2px;margin:4px 1px;background:#53664e}
 
-/* 弹窗 */
-.modal-layer{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgba(20,27,40,.72);padding:20px}
-.modal-layer.open{display:grid}
-.modal{width:min(520px,100%);max-height:min(86vh,720px);overflow:auto;background:var(--paper-2);border:3px solid var(--ink);box-shadow:10px 10px 0 var(--pumpkin);animation:pop .16s steps(3)}
-@keyframes pop{from{transform:translateY(12px) scale(.98)}to{transform:none}}
-.modal-title{padding:14px 18px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:900;letter-spacing:.1em;display:flex;justify-content:space-between;align-items:center}
-.close-x{border:0;background:transparent;color:var(--gold);font-size:22px;cursor:pointer;line-height:1;padding:0 2px}
-.modal-body{padding:20px;font-size:13px;line-height:1.9}
-.modal-body h3{margin:0 0 8px;font-size:18px}
-.modal-body p{margin:0 0 10px;color:var(--ink-soft)}
-.modal-body .dialogue{background:#efe6d2;border-left:4px solid var(--pumpkin);padding:12px 14px;margin:14px 0}
-.modal-actions{padding:0 20px 20px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
-.primary{border:2px solid var(--ink);background:var(--pumpkin);color:#fff;padding:10px 18px;font-weight:900;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}
-.primary:hover{background:#e28a4c}
-.secondary{border:2px solid var(--ink);background:var(--paper);padding:10px 18px;font-weight:900;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}
-.toast-wrap{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:50;display:grid;gap:7px;pointer-events:none;width:min(420px,calc(100vw - 32px))}
-.toast{background:var(--ink);color:var(--paper);border-left:5px solid var(--gold);padding:10px 14px;font-size:12px;font-weight:700;box-shadow:5px 5px 0 rgba(0,0,0,.22);animation:toastIn .2s steps(3)}
-@keyframes toastIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
-.footer{margin-top:20px;text-align:center;font-size:11px;color:var(--ink-soft);letter-spacing:.06em}
+/* 对话框 */
+.dialog{
+  position:absolute;z-index:9;left:50%;bottom:88px;transform:translateX(-50%);
+  display:grid;grid-template-columns:78px minmax(0,1fr);gap:13px;width:min(680px,calc(100% - 40px));
+  padding:13px;background:var(--paper);color:var(--ink);border:4px solid var(--ink);
+  box-shadow:7px 7px 0 rgba(0,0,0,.42);opacity:0;pointer-events:none;transform:translateX(-50%) translateY(12px);
+  transition:opacity .15s,transform .15s;
+}
+.dialog.open{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.portrait-frame{width:78px;height:78px;padding:4px;background:#d8c49c;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px #fff4d8}
+#portraitCanvas{display:block;width:68px;height:68px;image-rendering:pixelated;background:#8da477}
+.dialog-main{min-width:0;display:flex;flex-direction:column}
+.dialog-name{font-size:12px;font-weight:900;letter-spacing:.08em;color:#9b6138;margin-bottom:5px}
+.dialog-text{min-height:48px;font-size:12px;line-height:1.8;letter-spacing:.02em;white-space:pre-wrap}
+.dialog-reward{margin-top:5px;font-size:9px;font-weight:900;letter-spacing:.09em;color:#987334}
+.dialog-next{align-self:flex-end;margin-top:4px;padding:3px 7px;border:0;background:transparent;color:#7a6a4e;font-size:9px;cursor:pointer}
+.dialog-next:hover{color:var(--orange)}
+
+/* 学年开场 */
+.year-intro{
+  position:absolute;z-index:12;inset:0;display:grid;place-items:center;pointer-events:none;
+  background:rgba(12,23,17,.38);opacity:0;transition:opacity .3s;
+}
+.year-intro.show{opacity:1}
+.intro-inner{text-align:center;color:var(--cream);text-shadow:4px 4px 0 #102017;transform:translateY(8px);transition:transform .3s}
+.year-intro.show .intro-inner{transform:none}
+.intro-kicker{font-size:10px;font-weight:900;letter-spacing:.36em;color:var(--gold)}
+.intro-title{margin:5px 0 3px;font-size:52px;font-weight:900;letter-spacing:.13em}
+.intro-sub{font-size:13px;letter-spacing:.17em}
+
+/* 手记 */
+.overlay{
+  position:absolute;z-index:15;inset:0;display:none;place-items:center;padding:22px;
+  background:rgba(8,18,12,.76);backdrop-filter:blur(2px);
+}
+.overlay.open{display:grid}
+.journal-panel{
+  width:min(980px,100%);max-height:100%;overflow:auto;padding:18px;
+  background:var(--cream);color:var(--ink);border:4px solid var(--ink);box-shadow:9px 9px 0 rgba(0,0,0,.45);
+}
+.journal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.journal-kicker{font-size:9px;font-weight:900;letter-spacing:.22em;color:#a06b3b}
+.journal-head h2{margin:3px 0 0;font-size:27px;letter-spacing:.1em}
+.journal-progress{font-size:11px;font-weight:900;color:#687b59;margin-top:6px}
+.close-button{width:34px;height:34px;border:2px solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink);cursor:pointer;font-size:22px;line-height:1}
+.close-button:hover{background:#f0dca9}
+.journal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:15px}
+.chapter-card{padding:9px;background:#eee1c3;border:2px solid #a99d7d;cursor:pointer;transition:transform .15s,border-color .15s}
+.chapter-card:hover{transform:translateY(-3px);border-color:var(--orange)}
+.chapter-preview{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;background:#789164;border:2px solid var(--ink)}
+.chapter-card.locked .chapter-preview{filter:grayscale(1) brightness(.72)}
+.chapter-title{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;font-size:12px;font-weight:900}
+.chapter-count{font-size:9px;color:#8d744f}
+.chapter-theme{font-size:9px;color:#768166;margin-top:3px}
+.memory-entries{display:grid;gap:5px;margin-top:9px;padding-top:8px;border-top:1px dashed #b9ac8d}
+.memory-entry{font-size:9px;line-height:1.5;color:#8c8069}
+.memory-entry.found{color:#536647}
+.memory-entry.found::before{content:"✦ ";color:#c58c35}
+.memory-entry.locked::before{content:"· "}
+.journal-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;padding-top:12px;border-top:2px solid var(--ink);font-size:10px;color:#6f795f}
+.text-button{border:0;background:transparent;color:#a05f36;font-weight:900;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* 毕业信 */
+.end-panel{
+  width:min(760px,100%);max-height:100%;overflow:auto;padding:26px 30px;
+  background:var(--paper);color:var(--ink);border:4px solid var(--ink);box-shadow:10px 10px 0 var(--orange);
+  text-align:center;
+}
+.end-kicker{font-size:10px;font-weight:900;letter-spacing:.3em;color:#ad6d38}
+.end-panel h2{margin:7px 0 5px;font-size:38px;letter-spacing:.12em}
+.end-sub{font-size:11px;color:#7f8068;letter-spacing:.08em}
+.letter{margin:18px auto;padding:18px 20px;max-width:570px;text-align:left;background:#f1e4c6;border-left:5px solid var(--orange);font-size:12px;line-height:2}
+.letter p{margin:0 0 10px}.letter p:last-child{margin:0}
+.end-stats{display:flex;justify-content:center;gap:18px;margin:17px 0;font-size:10px;font-weight:900;color:#667555}
+.end-stats b{display:block;font-size:22px;color:var(--orange)}
+.end-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.pixel-button{padding:9px 16px;border:3px solid var(--ink);background:var(--gold);color:var(--ink);box-shadow:4px 4px 0 var(--ink);font-weight:900;cursor:pointer}
+.pixel-button:hover{background:#ffda79;transform:translateY(-1px)}
+.pixel-button.secondary{background:#e5d8b9}
+
+/* 提示与触摸 */
+.toast-stack{position:absolute;z-index:20;left:50%;top:76px;transform:translateX(-50%);display:grid;gap:6px;pointer-events:none;width:min(440px,calc(100% - 40px))}
+.toast{padding:8px 12px;background:var(--cream);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 rgba(0,0,0,.35);font-size:10px;font-weight:900;text-align:center;animation:toastIn .2s steps(3)}
+@keyframes toastIn{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+.touch-controls{position:absolute;z-index:8;left:14px;bottom:88px;display:none;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(2,38px);gap:4px}
+.touch-key{display:grid;place-items:center;border:2px solid var(--cream);background:rgba(19,34,27,.86);box-shadow:3px 3px 0 rgba(0,0,0,.35);font-size:17px;font-weight:900;touch-action:none}
+.touch-key:active{background:var(--gold);color:var(--ink)}
+.touch-up{grid-column:2}.touch-left{grid-column:1;grid-row:2}.touch-down{grid-column:2;grid-row:2}.touch-right{grid-column:3;grid-row:2}
+.touch-action{position:absolute;z-index:8;right:16px;bottom:92px;display:none;width:52px;height:52px;place-items:center;border:3px solid var(--cream);background:rgba(19,34,27,.9);box-shadow:4px 4px 0 rgba(0,0,0,.35);font-weight:900;touch-action:none}
+
+/* 移动端四年导览 */
+.mobile-companion{display:none}
+.mobile-companion h2{margin:4px 0 6px;font-size:25px;letter-spacing:.08em;color:var(--cream)}
+.mobile-companion>p{margin:0;font-size:11px;line-height:1.8;color:#aebfa4}
+.mobile-kicker{font-size:9px;font-weight:900;letter-spacing:.2em;color:var(--gold)}
+.mobile-years{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:15px}
+.mobile-year{padding:12px;text-align:left;border:2px solid #617858;background:#22382a;box-shadow:4px 4px 0 #0c1711;cursor:pointer}
+.mobile-year:hover{border-color:var(--gold);background:#2b4533}
+.mobile-year strong{display:block;font-size:15px;color:var(--cream);letter-spacing:.08em}
+.mobile-year span{display:block;margin-top:5px;font-size:9px;line-height:1.6;color:#aebfa4}
+.rotate-note{margin-top:14px!important;padding:9px 11px;border-left:3px solid var(--orange);background:rgba(255,244,216,.06);font-size:10px!important;color:#c8d1bc!important}
 
 /* 响应式 */
-@media(max-width:980px){
-  .game-grid{grid-template-columns:1fr}
-  .side{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .journal-body{grid-template-columns:repeat(2,1fr)}
+@media(max-width:1050px){
+  .quest-card{width:184px;padding:10px}.quest-card h2{font-size:19px}.quest-item{font-size:9px}
+  .brand-sub{display:none}.stat-chip{padding:5px 8px}.season-chip{padding:5px 8px}
+  .year-button{min-width:59px;padding:4px 6px}.year-glyph{width:22px;height:22px;font-size:13px}
+  .tool-button{min-width:45px}.hotbar{gap:4px;padding:5px}
 }
-@media(max-width:600px){
-  .shell{padding:12px 10px 28px}
-  .topbar{align-items:flex-start;flex-direction:column}
-  .top-actions{justify-content:flex-start}
-  .side{grid-template-columns:1fr}
-  .journal-body{grid-template-columns:1fr}
-  .stage-head{font-size:9px;letter-spacing:.08em}
-  .year-tab .tab-year{font-size:13px}
-  .year-tab .tab-season{font-size:9px}
+@media(max-width:760px){
+  body{padding:6px;place-items:start center}
+  .game-shell{width:calc(100vw - 12px);border-width:3px}
+  .mobile-companion{display:block;width:calc(100vw - 24px);margin:18px 6px 30px}
+  .hud-top{top:8px;left:8px;right:8px}.brand-chip{padding:5px}.crest{width:24px;height:24px;font-size:15px}.brand-name{font-size:11px}
+  .hud-right{gap:4px}.stat-chip,.season-chip{min-height:34px;padding:4px 6px}.stat-copy,.season-copy{display:none}.stat-value,.season-value{font-size:11px}.stat-icon{font-size:13px}.season-glyph{width:20px;height:20px;font-size:12px}
+  .quest-card{top:55px;left:8px;width:158px;padding:8px}.quest-card h2{font-size:16px}.quest-tagline{display:none}.quest-list{margin-top:6px}.quest-item{font-size:8px}.quest-npc{font-size:8px}
+  .weather-note{display:none}
+  .hotbar{bottom:8px;padding:4px;gap:3px;max-width:calc(100% - 12px);overflow-x:auto}
+  .year-button{min-width:49px;height:40px;padding:3px 5px;gap:4px}.year-glyph{width:19px;height:19px;font-size:11px}.year-name{font-size:8px}.year-count{font-size:7px;margin-top:2px}
+  .tool-button{min-width:38px;height:40px;font-size:7px}.tool-icon{font-size:14px}.hotbar-divider{margin:3px 0}
+  .dialog{position:fixed;left:8px;right:8px;bottom:12px;width:auto;transform:translateY(12px);grid-template-columns:54px minmax(0,1fr);gap:9px;padding:9px;z-index:45}
+  .dialog.open{transform:none}
+  .overlay{position:fixed;inset:0;z-index:50;padding:12px}
+  .portrait-frame{width:54px;height:54px;padding:3px}#portraitCanvas{width:46px;height:46px}.dialog-text{font-size:10px;line-height:1.7;min-height:40px}.dialog-name{font-size:10px}
+  .interact-prompt{bottom:60px;font-size:9px;padding:5px 8px}.keycap{height:18px;min-width:18px;font-size:9px}
+  .journal-panel{padding:12px}.journal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.journal-head h2{font-size:21px}.chapter-title{font-size:10px}.memory-entry{font-size:8px}
+  .end-panel{padding:20px 16px}.end-panel h2{font-size:28px}.letter{font-size:10px;padding:13px}
+  .intro-title{font-size:36px}.intro-sub{font-size:10px}
 }
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+@media(pointer:coarse){
+  .touch-controls{display:grid}.touch-action{display:grid}
+  .quest-card{display:none}.interact-prompt{bottom:62px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
 </style>
 </head>
 <body>
-<div class="shell">
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">✦</div>
-      <div><div class="brand-title">流年校区</div><div class="brand-sub">A PIXEL DIARY OF FOUR YEARS</div></div>
+<h1 class="visually-hidden">青禾大学 · 四年物语，一款以大学四年为中心的像素校园互动页面</h1>
+<main class="game-shell" id="gameShell" aria-label="青禾大学像素校园">
+  <canvas id="gameCanvas" width="480" height="270" tabindex="0" aria-label="像素校园地图。使用方向键或 WASD 移动，E 互动，J 打开手记。"></canvas>
+  <div class="screen-fx" aria-hidden="true"></div>
+
+  <header class="hud-top">
+    <div class="brand-chip">
+      <span class="crest" aria-hidden="true">禾</span>
+      <div><div class="brand-name">青禾大学</div><div class="brand-sub">QINGHE UNIVERSITY</div></div>
     </div>
-    <div class="top-actions">
-      <button class="mini-btn" id="soundBtn" aria-pressed="false" title="开启或关闭音效">♪ 音效：关</button>
-      <button class="mini-btn" id="helpBtn">操作说明</button>
-      <button class="mini-btn dark" id="resetBtn">重新开始</button>
+    <div class="hud-right">
+      <div class="stat-chip"><span class="stat-icon">✦</span><div><div class="stat-copy">MEMORIES</div><div class="stat-value" id="memoryStat">0 / 12</div></div></div>
+      <div class="stat-chip"><span class="stat-icon">♥</span><div><div class="stat-copy">FRIENDSHIP</div><div class="stat-value" id="bondStat">0 / 4</div></div></div>
+      <div class="season-chip"><span class="season-glyph" id="seasonGlyph">秋</span><div><div class="season-copy" id="seasonMeta">YEAR 01 · SAT</div><div class="season-value" id="seasonValue">9月12日 · 晴</div></div></div>
     </div>
   </header>
 
-  <main class="game-grid">
-    <section class="stage-card" aria-label="像素校园游戏画面">
-      <div class="stage-head"><span id="sceneLabel">第一学年 · 初秋 · 校门广场</span><span id="clockLabel">DAY 01 · 08:00</span></div>
-      <div class="screen-frame" id="screenFrame">
-        <canvas id="game" width="480" height="270" tabindex="0" aria-label="校园场景，用方向键或 WASD 移动角色"></canvas>
-      </div>
-      <nav class="year-tabs" aria-label="学年切换">
-        <button class="year-tab active" data-year="0"><span class="tab-year">大一</span><span class="tab-season">秋 · 初见</span><span class="tab-progress" data-progress="0">0/3</span></button>
-        <button class="year-tab" data-year="1"><span class="tab-year">大二</span><span class="tab-season">冬 · 深耕</span><span class="tab-progress" data-progress="1">0/3</span></button>
-        <button class="year-tab" data-year="2"><span class="tab-year">大三</span><span class="tab-season">春 · 求索</span><span class="tab-progress" data-progress="2">0/3</span></button>
-        <button class="year-tab" data-year="3"><span class="tab-year">大四</span><span class="tab-season">夏 · 远行</span><span class="tab-progress" data-progress="3">0/3</span></button>
-      </nav>
-    </section>
-
-    <aside class="side">
-      <section class="panel">
-        <div class="panel-title"><span>本学年手记</span><small id="yearBadge">FRESHMAN · 秋</small></div>
-        <div class="panel-body season-copy">
-          <div class="season-name" id="seasonName">秋 · 初见</div>
-          <div class="season-desc" id="seasonDesc">拖着行李箱走进校门，一切都是新的。先去认识校园，再认识将要并肩四年的人。</div>
-          <div class="hint-box" id="hintBox"><b>今日线索：</b>去校门旁的公告栏看看。</div>
-          <div class="objectives" id="objectiveList"></div>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-title"><span>记忆碎片</span><small>12 枚 · 集齐毕业</small></div>
-        <div class="panel-body">
-          <div class="progress-row"><span>收集进度</span><span id="progressText">0 / 12</span></div>
-          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-          <div class="memory-list" id="memoryList" aria-label="记忆碎片收集状态"></div>
-          <div style="margin-top:12px" class="notice" id="notice">用 <b>方向键</b> 或 <b>WASD</b> 走动，靠近闪光处后按 <b>E</b> 互动。</div>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-title"><span>地图图例</span><small>LEGEND</small></div>
-        <div class="panel-body">
-          <div class="legend"><span><i style="background:#f1bc58"></i>记忆碎片</span><span><i style="background:#d8783f"></i>可交谈的地点</span><span><i style="background:#7d9fd0"></i>校园水域</span></div>
-          <div class="controls" style="margin-top:12px">
-            <span class="key">↑</span><span class="key">↓</span><span class="key">←</span><span class="key">→</span> 或 <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> 移动<br>
-            <span class="key">E</span> 交谈 / 调查　<span class="key">1</span>–<span class="key">4</span> 切换学年
-          </div>
-        </div>
-      </section>
-    </aside>
-  </main>
-
-  <section class="journal" aria-label="四年手记">
-    <div class="journal-head"><span>四年手记 · MEMORY JOURNAL</span><span id="journalCount">0 / 4 已解锁</span></div>
-    <div class="journal-body" id="journalBody"></div>
+  <section class="quest-card" aria-label="本学年任务">
+    <div class="quest-kicker" id="questKicker">CHAPTER 01 / AUTUMN</div>
+    <h2 id="questTitle">初见</h2>
+    <p class="quest-tagline" id="questTagline">把陌生，慢慢走成熟悉。</p>
+    <ul class="quest-list" id="questList"></ul>
+    <div class="quest-npc" id="questNpc">○ 和迎新志愿者聊聊</div>
   </section>
 
-  <div class="footer">流年校区 · 一枚像素，一年光阴 · 单文件离线页面</div>
-</div>
+  <div class="weather-note" id="weatherNote">22°C · 银杏叶落<br>08:20 AM</div>
+  <div class="interact-prompt" id="interactPrompt"><span class="keycap">E</span><span id="promptText">调查</span></div>
 
-<div class="modal-layer" id="modalLayer" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <div class="modal">
-    <div class="modal-title"><span id="modalTitle">校园手记</span><button class="close-x" id="modalClose" aria-label="关闭">×</button></div>
-    <div class="modal-body" id="modalBody"></div>
-    <div class="modal-actions">
-      <button class="secondary" id="modalSecondary">继续逛逛</button>
-      <button class="primary" id="modalPrimary">收下</button>
+  <nav class="hotbar" aria-label="学年与工具">
+    <button class="year-button active" data-year="0" aria-label="前往大一秋天"><span class="year-glyph">秋</span><span class="year-copy"><span class="year-name">大一</span><span class="year-count">0 / 3</span></span></button>
+    <button class="year-button" data-year="1" aria-label="前往大二冬天"><span class="year-glyph">冬</span><span class="year-copy"><span class="year-name">大二</span><span class="year-count">0 / 3</span></span></button>
+    <button class="year-button" data-year="2" aria-label="前往大三春天"><span class="year-glyph">春</span><span class="year-copy"><span class="year-name">大三</span><span class="year-count">0 / 3</span></span></button>
+    <button class="year-button" data-year="3" aria-label="前往大四夏天"><span class="year-glyph">夏</span><span class="year-copy"><span class="year-name">大四</span><span class="year-count">0 / 3</span></span></button>
+    <span class="hotbar-divider" aria-hidden="true"></span>
+    <button class="tool-button" id="journalButton" aria-label="打开四年手记"><span class="tool-icon">▤</span><span>手记 J</span></button>
+    <button class="tool-button off" id="soundButton" aria-label="开启音效" aria-pressed="false"><span class="tool-icon">♪</span><span>声音 M</span></button>
+  </nav>
+
+  <section class="dialog" id="dialogBox" aria-live="polite">
+    <div class="portrait-frame"><canvas id="portraitCanvas" width="68" height="68" aria-hidden="true"></canvas></div>
+    <div class="dialog-main">
+      <div class="dialog-name" id="dialogName"></div>
+      <div class="dialog-text" id="dialogText"></div>
+      <div class="dialog-reward" id="dialogReward"></div>
+      <button class="dialog-next" id="dialogNext">点击继续 ▸</button>
     </div>
+  </section>
+
+  <div class="year-intro" id="yearIntro"><div class="intro-inner"><div class="intro-kicker" id="introKicker">YEAR 01 · AUTUMN</div><div class="intro-title" id="introTitle">大一 · 秋</div><div class="intro-sub" id="introSub">初见</div></div></div>
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <div class="touch-controls" aria-label="触摸方向键">
+    <button class="touch-key touch-up" data-key="arrowup" aria-label="向上">↑</button>
+    <button class="touch-key touch-left" data-key="arrowleft" aria-label="向左">←</button>
+    <button class="touch-key touch-down" data-key="arrowdown" aria-label="向下">↓</button>
+    <button class="touch-key touch-right" data-key="arrowright" aria-label="向右">→</button>
   </div>
-</div>
-<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+  <button class="touch-action" id="touchAction" aria-label="互动">E</button>
+
+  <section class="overlay" id="journalOverlay" role="dialog" aria-modal="true" aria-labelledby="journalTitle">
+    <div class="journal-panel">
+      <header class="journal-head">
+        <div><div class="journal-kicker">FOUR YEARS · ONE CAMPUS</div><h2 id="journalTitle">大学四年手记</h2><div class="journal-progress" id="journalProgress">已收集 0 / 12 枚记忆</div></div>
+        <button class="close-button" id="journalClose" aria-label="关闭手记">×</button>
+      </header>
+      <div class="journal-grid" id="journalGrid"></div>
+      <footer class="journal-foot"><span>每一段记忆，都是你亲手走过的路。</span><span><button class="text-button" id="viewEndButton" hidden>重读毕业信</button>　<button class="text-button" id="resetButton">重新开始</button></span></footer>
+    </div>
+  </section>
+
+  <section class="overlay" id="endOverlay" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <div class="end-panel">
+      <div class="end-kicker">CLASS OF 2026 · GRADUATION</div>
+      <h2 id="endTitle">毕业快乐</h2>
+      <div class="end-sub">四年很长，长到足够改变一个人；四年很短，短到像一场秋天的梦。</div>
+      <div class="letter">
+        <p>亲爱的你：</p>
+        <p>你从拖着行李箱走进校门的那天出发，走过冬天的图书馆、春天的湖畔和夏天的礼堂。那些以为跨不过去的考试、熬夜和分别，最后都变成了回忆里发光的碎片。</p>
+        <p>别祝自己前程似锦。祝你在下一段旅程里，依然好奇，依然勇敢，依然愿意为喜欢的事早起。</p>
+        <p>青禾大学永远为你留着一盏灯。</p>
+      </div>
+      <div class="end-stats"><span><b>12</b>记忆碎片</span><span><b>4</b>四季学年</span><span><b>∞</b>未完待续</span></div>
+      <div class="end-actions"><button class="pixel-button" id="endClose">再逛一遍校园</button><button class="pixel-button secondary" id="endJournal">翻看四年手记</button></div>
+    </div>
+  </section>
+</main>
+<section class="mobile-companion" aria-label="大学四年移动端导览">
+  <div class="mobile-kicker">FOUR YEARS · ONE CAMPUS</div>
+  <h2>把大学四年，走成一款像素游戏。</h2>
+  <p>从秋天的校门到夏天的礼堂，沿着校园小路拾起十二枚记忆碎片。手机上可点击地图移动，也可以使用画面左下角的方向键。</p>
+  <div class="mobile-years">
+    <button class="mobile-year" data-mobile-year="0"><strong>大一 · 秋</strong><span>初见。拖着行李箱，把陌生走成熟悉。</span></button>
+    <button class="mobile-year" data-mobile-year="1"><strong>大二 · 冬</strong><span>沉淀。在图书馆和雪夜里找到自己的节奏。</span></button>
+    <button class="mobile-year" data-mobile-year="2"><strong>大三 · 春</strong><span>生长。在湖畔、实验室和操场重新认识自己。</span></button>
+    <button class="mobile-year" data-mobile-year="3"><strong>大四 · 夏</strong><span>远行。把四年收进行囊，再去更远的地方。</span></button>
+  </div>
+  <p class="rotate-note">小提示：横屏游玩能看见更完整的校园；按 J 或点击“手记”可翻看四年收集进度。</p>
+</section>
 
 <script>
 (() => {
 'use strict';
 
-/* 四个学年，每学年三枚碎片 + 一处可交谈地点 */
+const W = 480, H = 270;
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const STORAGE_KEY = '{{SECRET_d1nu60ji}}';
+
 const YEARS = [
   {
-    key:'freshman', short:'大一', badge:'FRESHMAN · 秋', season:'秋 · 初见',
-    title:'第一学年 · 初秋 · 校门广场', name:'秋 · 初见',
-    desc:'拖着行李箱走进校门，一切都是新的。先去认识校园，再认识将要并肩四年的人。',
-    hint:'去校门旁的公告栏看看。',
-    palette:{skyTop:'#7fb8cf',skyBot:'#cde4d6',grass:'#759658',grassDark:'#5e7e4a',path:'#d9c9a3',pathDark:'#c2b087',tree:'#c87843',tree2:'#e3a24f',roof:'#a8503f',wall:'#e9d8b3',water:'#7d9fd0',accent:'#d8783f'},
-    shards:[
-      {x:64,y:154,title:'入学那天',text:'校门前的合影里，每个人都笑得很用力。行李箱轮子碾过刚铺好的迎新横幅，我们把这里当成了新的起点。'},
-      {x:218,y:121,title:'第一堂课',text:'教学楼三层的窗边，你记下了第一句笔记：「大学不是被安排好的路线，而是一张允许自己画的路网。」'},
-      {x:402,y:174,title:'社团招新',text:'一张手写海报，一行歪歪扭扭的报名电话。那天你加了三个社团，最后只留下了真正喜欢的那个。'}
+    short:'大一',season:'秋',english:'AUTUMN',title:'初见',tagline:'把陌生，慢慢走成熟悉。',
+    date:'9月12日 · 星期六',weather:'晴 · 22°C',time:'08:20 AM',meta:'YEAR 01 · SAT',
+    start:{x:240,y:226},coat:'#d9793e',skin:'#e8b889',hair:'#3b2b25',
+    theme:{sky:['#93c5c5','#b8d8c2','#dce3b8'],hill:'#789a74',hill2:'#5d7f57',grass:'#7f9f55',grassDark:'#5c7c43',path:'#d7bd87',pathDark:'#b4996b',water:'#6ca6ae',waterDark:'#4c858f',roof:'#a9533f',wall:'#e4c69b',trim:'#f4e3bd',leaf:'#d48b3f',leaf2:'#efb74f',leaf3:'#c76b35',particle:'#e6a044'},
+    sign:'教学楼',banner:'欢迎新同学',
+    memories:[
+      {x:82,y:198,title:'拖着行李箱进校门',text:'门卫大叔帮你扶住歪掉的箱子，指了指不远处的宿舍：“娃，往前走，别回头。”你那时还不知道，这一走就是四年。'},
+      {x:250,y:172,title:'第一堂课坐错了教室',text:'你抱着书冲进 302，却发现里面正在上高等数学。真正的课在 203。后来每次路过 302，你都会想起那个慌慌张张的早晨。'},
+      {x:414,y:196,title:'社团招新的那张海报',text:'海报边角被风吹得卷起来。你填下名字时手有点抖，却在社团活动室认识了后来一起熬夜、一起吃饭的人。'}
     ],
-    spot:{x:330,y:150,name:'公告栏',title:'公告栏 · 新的开始',
-      text:'密密麻麻的迎新海报里，有人用荧光笔写着：「别怕走得慢，先把每一步走稳。」你没有停留太久，却记住了这句话。'}
+    npc:{x:151,y:199,name:'迎新志愿者 · 小满',text:'“ Campus map 拿好。图书馆往左，食堂往右，迷路了就问人。”她把地图塞给你，又跑回去帮下一个新生搬行李。'}
   },
   {
-    key:'sophomore', short:'大二', badge:'SOPHOMORE · 冬', season:'冬 · 深耕',
-    title:'第二学年 · 深冬 · 图书馆前', name:'冬 · 深耕',
-    desc:'课表变厚，社团变忙。冬天适合把心沉下来，在书架之间找到属于自己的节奏。',
-    hint:'图书馆门前有张长椅，似乎有人想和你聊聊。',
-    palette:{skyTop:'#8799bb',skyBot:'#d7dee8',grass:'#71866f',grassDark:'#5a705f',path:'#d7d5c8',pathDark:'#b9b8ac',tree:'#7d8e83',tree2:'#a9b6a5',roof:'#7a6a68',wall:'#e4dfcf',water:'#94abc5',accent:'#7c91b5'},
-    shards:[
-      {x:70,y:168,title:'早八的勇气',text:'闹钟响了三次，最后还是套上外套跑出宿舍。冬天的风很冷，但赶上课的那一刻，心里是热的。'},
-      {x:230,y:170,title:'闭馆时刻',text:'图书馆的灯一层层熄灭。你合上书，写下「今天也要好好生活」，然后走进安静的夜色。'},
-      {x:410,y:146,title:'一次讨论',text:'小组作业争论到深夜，最后达成共识。原来不同的想法拼在一起，比一个人闷头走要远得多。'}
+    short:'大二',season:'冬',english:'WINTER',title:'沉淀',tagline:'把心沉下来，答案才会出现。',
+    date:'12月18日 · 星期三',weather:'小雪 · -3°C',time:'17:40 PM',meta:'YEAR 02 · WED',
+    start:{x:240,y:226},coat:'#637fa0',skin:'#e8b889',hair:'#292b32',
+    theme:{sky:['#8196b0','#aabacb','#d8e0e5'],hill:'#879aa5',hill2:'#697f8a',grass:'#84927f',grassDark:'#617466',path:'#d7d4c7',pathDark:'#b3b2aa',water:'#b9d5df',waterDark:'#8eb8c8',roof:'#697684',wall:'#d8d6cb',trim:'#f3efe3',leaf:'#7d8e85',leaf2:'#a9b6ad',leaf3:'#e7eeed',particle:'#f4f7f3'},
+    sign:'图书馆',banner:'期末考试加油',
+    memories:[
+      {x:82,y:198,title:'早八的闹钟',text:'闹钟响了三次，你还是从被窝里爬了起来。走廊里全是拖鞋声，等跑到教学楼时，睫毛上还沾着没化的雪。'},
+      {x:250,y:172,title:'闭馆前的最后一页',text:'图书馆的灯一层层熄灭。你合上书，在扉页写下“今天也要好好生活”，然后走进安静的雪夜。'},
+      {x:414,y:196,title:'冬天第一杯热可可',text:'食堂阿姨多给你加了一块棉花糖。坐在窗边看雪，身边坐着刚吵完架又和好的朋友，冬天忽然就没那么冷了。'}
     ],
-    spot:{x:345,y:160,name:'管理员阿姨',title:'图书馆管理员 · 借书卡',
-      text:'「借书证充磁了吗？」她熟稔地递回卡片，「你们大二啊，正是往里装东西的时候。」你点点头，把这句话和书一起带了回去。'}
+    npc:{x:304,y:208,name:'图书馆管理员 · 周老师',text:'“借书证充磁了吗？”她递回卡片，“你们大二啊，正是往里装东西的时候。书要慢慢读，路也要慢慢走。”'}
   },
   {
-    key:'junior', short:'大三', badge:'JUNIOR · 春', season:'春 · 求索',
-    title:'第三学年 · 暖春 · 实验楼与湖畔', name:'春 · 求索',
-    desc:'开始思考自己真正想成为什么样的人。春天把新芽送上枝头，也把问题送到你面前。',
-    hint:'湖畔的长椅边，有人留下一张纸条。',
-    palette:{skyTop:'#8fc6d8',skyBot:'#e6efd3',grass:'#80a45f',grassDark:'#64884f',path:'#e3d3ae',pathDark:'#c9b78e',tree:'#72a856',tree2:'#a8ce72',roof:'#5c8b83',wall:'#f0e4c7',water:'#7ca9c5',accent:'#72a856'},
-    shards:[
-      {x:60,y:182,title:'第一份代码',text:'调试到凌晨的程序终于跑通。屏幕上的一行输出平平无奇，你却盯着它笑了很久。'},
-      {x:230,y:120,title:'湖边问答',text:'「你以后想做什么？」朋友忽然问。你说还没想好，风把柳絮吹过水面，答案暂时留在了那里。'},
-      {x:414,y:186,title:'一次试错',text:'方案被推翻的下午，你在操场跑了八圈。失败没有那么可怕，可怕的是从此不敢再试。'}
+    short:'大三',season:'春',english:'SPRING',title:'生长',tagline:'所有问题，都在春天发芽。',
+    date:'4月9日 · 星期五',weather:'晴 · 18°C',time:'14:10 PM',meta:'YEAR 03 · FRI',
+    start:{x:240,y:226},coat:'#56876a',skin:'#e8b889',hair:'#3a2c2a',
+    theme:{sky:['#8bc5cf','#b9ddcf','#e5eccb'],hill:'#82a980',hill2:'#5e8a68',grass:'#80a85d',grassDark:'#5d864b',path:'#e0cf9f',pathDark:'#bfaa7d',water:'#75b4bd',waterDark:'#4c939f',roof:'#4f8982',wall:'#eadfc3',trim:'#fff2d6',leaf:'#d98f9d',leaf2:'#efb3bd',leaf3:'#f5d2d1',particle:'#efb4bf'},
+    sign:'实验楼',banner:'毕业设计展',
+    memories:[
+      {x:250,y:172,title:'第一次跑通程序',text:'调试到凌晨，屏幕上终于跳出一行结果。你盯着那行字看了很久，忽然觉得，努力真的会在某个瞬间回应你。'},
+      {x:120,y:202,title:'湖边的那场谈话',text:'“你以后想做什么？”朋友问。你说还没想好，风把柳絮吹过水面。那天没有答案，却第一次认真听见了自己的心。'},
+      {x:414,y:196,title:'操场上的八圈',text:'方案被推翻的下午，你绕着操场跑了八圈。最后一圈停下来时，天已经黑了。失败没那么可怕，你还有力气再试一次。'}
     ],
-    spot:{x:350,y:150,name:'湖畔学长',title:'湖畔的学长 · 关于选择',
-      text:'「选那条让你愿意早起的路。」他扔了一颗石子进湖里，「别选看起来最安全的那条。」涟漪散开，你好像听懂了一点。'}
+    npc:{x:304,y:208,name:'毕业班的学长',text:'“选那条让你愿意早起的路。”他往湖里扔了一颗石子，“别只看哪条最安全。你还年轻，可以多走一点弯路。”'}
   },
   {
-    key:'senior', short:'大四', badge:'SENIOR · 夏', season:'夏 · 远行',
-    title:'第四学年 · 盛夏 · 毕业季', name:'夏 · 远行',
-    desc:'最后一次走过这些路，突然发现每一块砖都认识你。收拾好行囊，也收拾好这四年。',
-    hint:'去银杏道上找那张长椅，看看留下了什么。',
-    palette:{skyTop:'#79b9d6',skyBot:'#f4dfa8',grass:'#89a85e',grassDark:'#6d8c4e',path:'#ead6a8',pathDark:'#d2bd8c',tree:'#e0a44f',tree2:'#f0c36a',roof:'#b96245',wall:'#f3e6c6',water:'#80b6cf',accent:'#d8783f'},
-    shards:[
-      {x:66,y:174,title:'最后一次点名',text:'老师合上花名册，说：「以后没有人点名了，记得自己准时赴约。」教室里很安静，窗外的蝉叫得很大声。'},
-      {x:214,y:130,title:'毕业照',text:'学士帽抛向空中的那一秒，时间像是被按了暂停。有人喊「再来一张」，其实谁都想再来一次。'},
-      {x:400,y:184,title:'写给未来',text:'你在明信片上写：「希望你仍然好奇，仍然相信努力有意义。」地址栏填的是十年后的自己。'}
+    short:'大四',season:'夏',english:'SUMMER',title:'远行',tagline:'把四年收进行囊，去更远的地方。',
+    date:'6月21日 · 星期日',weather:'晴 · 29°C',time:'18:30 PM',meta:'YEAR 04 · SUN',
+    start:{x:240,y:226},coat:'#d6b35b',skin:'#e8b889',hair:'#302925',
+    theme:{sky:['#6fb6cf','#a6d7d3','#f2dfa8'],hill:'#7da477',hill2:'#557f5c',grass:'#89aa5f',grassDark:'#66884a',path:'#ead4a1',pathDark:'#c9b17d',water:'#73b8c2',waterDark:'#4b96a2',roof:'#b96245',wall:'#f0dfbb',trim:'#fff1cf',leaf:'#5d9157',leaf2:'#87b467',leaf3:'#d7b85c',particle:'#f1ca68'},
+    sign:'大礼堂',banner:'毕业典礼',
+    memories:[
+      {x:250,y:172,title:'最后一次点名',text:'老师合上花名册，说：“以后没有人点名了，记得自己准时赴约。”教室里很安静，窗外的蝉叫得很大声。'},
+      {x:151,y:199,title:'学士帽抛起来的那一秒',text:'帽子飞向天空，快门声盖过了笑声。有人喊“再来一张”，其实谁都想把这一天再过一遍。'},
+      {x:414,y:196,title:'写给十年后的明信片',text:'你写：“希望你仍然好奇，仍然相信努力有意义。”地址栏填的是十年后的自己，然后把信投进了校门口的邮筒。'}
     ],
-    spot:{x:342,y:156,name:'长椅上的留言',title:'银杏道长椅 · 一封信',
-      text:'椅背上刻着一行小字：「别祝我们前程似锦，祝我们都能成为想成为的人。」你摸了摸那道刻痕，把它记在了心里。'}
+    npc:{x:330,y:216,name:'同寝室的你',text:'“以后常联系啊。”你说完又笑了，因为谁都知道这四个字有多重。我们在校门口抱了一下，约好谁先安定下来，就回来接另外几个人。'}
   }
 ];
 
-const STORAGE_KEY='liunian-campus-v1';
-const W=480,H=270;
-const canvas=document.getElementById('game');
-const ctx=canvas.getContext('2d');
-ctx.imageSmoothingEnabled=false;
-
-let state=loadState();
-let current=state.year;
-let pos={x:240,y:212};
-let facing='down';
-let moving=false;
-let animT=0;
-let nearItem=null;
-let soundOn=false;
-let audioCtx=null;
-let lastTime=0;
-let rafId=null;
-let modalMode=null;
-
-function freshState(){return {year:0,found:Array(12).fill(false),chatted:Array(4).fill(false),visited:Array(4).fill(false),journalOpened:Array(4).fill(false),graduated:false}}
+/* ---------- 状态 ---------- */
+function freshState(){return {year:0,found:Array(12).fill(false),chatted:Array(4).fill(false),sound:false}}
 function loadState(){
   try{
-    const raw=localStorage.getItem(STORAGE_KEY);
-    if(!raw)return freshState();
-    const s=JSON.parse(raw),base=freshState();
+    const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return freshState();
+    const s=JSON.parse(raw),b=freshState();
     return {
-      year:clamp(Number(s.year)||0,0,3),
-      found:Array.isArray(s.found)&&s.found.length===12?s.found.map(Boolean):base.found,
-      chatted:Array.isArray(s.chatted)&&s.chatted.length===4?s.chatted.map(Boolean):base.chatted,
-      visited:Array.isArray(s.visited)&&s.visited.length===4?s.visited.map(Boolean):base.visited,
-      journalOpened:Array.isArray(s.journalOpened)&&s.journalOpened.length===4?s.journalOpened.map(Boolean):base.journalOpened,
-      graduated:!!s.graduated
+      year:Math.max(0,Math.min(3,Number(s.year)||0)),
+      found:Array.isArray(s.found)&&s.found.length===12?s.found.map(Boolean):b.found,
+      chatted:Array.isArray(s.chatted)&&s.chatted.length===4?s.chatted.map(Boolean):b.chatted,
+      sound:!!s.sound
     };
   }catch(e){return freshState()}
 }
+let state=loadState();
+let current=state.year;
+let soundOn=state.sound;
+let audioCtx=null;
+const player={x:YEARS[current].start.x,y:YEARS[current].start.y,dir:'down',walk:0,moving:false};
+const keys={};
+let moveTarget=null;
+let nearest=null;
+let dialogOpen=false;
+let dialogTyping=false;
+let dialogDone=null;
+let typeTimer=null;
+let switchToken=0;
+let elapsed=0;
+let lastFrame=0;
+let paused=false;
+let weather=[];
+const sceneCache=[];
+const obstacles=[
+  {x:180,y:70,w:140,h:94},{x:24,y:114,w:100,h:72},{x:362,y:114,w:96,h:68},
+  {x:70,y:206,w:100,h:54}
+];
+const particles=[];
 function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}catch(e){}}
-function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function idx(y,i){return y*3+i}
-function isFound(y,i){return state.found[idx(y,i)]}
-function yearFound(y){let n=0;for(let i=0;i<3;i++)if(isFound(y,i))n++;return n}
+function found(y,i){return state.found[idx(y,i)]}
+function yearCount(y){return YEARS[y].memories.reduce((n,_,i)=>n+(found(y,i)?1:0),0)}
 function totalFound(){return state.found.filter(Boolean).length}
+function bondCount(){return state.chatted.filter(Boolean).length}
 
-/* 音效（Web Audio，可关闭） */
-function beep(freq,dur,type,vol){
+/* ---------- 像素绘制工具 ---------- */
+function rect(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function poly(g,points,c){g.fillStyle=c;g.beginPath();g.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)g.lineTo(points[i][0],points[i][1]);g.closePath();g.fill()}
+function line(g,x1,y1,x2,y2,c,width=1){g.strokeStyle=c;g.lineWidth=width;g.beginPath();g.moveTo(Math.round(x1),Math.round(y1));g.lineTo(Math.round(x2),Math.round(y2));g.stroke()}
+function seeded(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function pixelText(g,text,x,y,size,color,align='center'){
+  g.font=`900 ${size}px "Microsoft YaHei","Courier New",monospace`;
+  g.textAlign=align;g.textBaseline='middle';g.fillStyle='rgba(20,34,24,.45)';
+  g.fillText(text,x+1,y+1);g.fillStyle=color;g.fillText(text,x,y);
+}
+
+function drawCloud(g,x,y,s,color='#f5f0d7'){
+  rect(g,x,y,28*s,6*s,color);rect(g,x+5*s,y-5*s,15*s,6*s,color);rect(g,x+16*s,y-3*s,10*s,5*s,color);
+  rect(g,x+3*s,y+6*s,22*s,2*s,'rgba(255,255,255,.28)');
+}
+function drawSky(g,t,i){
+  const bands=t.sky;
+  rect(g,0,0,W,54,bands[0]);rect(g,0,54,W,45,bands[1]);rect(g,0,99,W,40,bands[2]);
+  const r=seeded(90+i*13);
+  for(let c=0;c<5;c++)drawCloud(g,18+c*104+r()*18,20+r()*42,.65+r()*.35,'rgba(248,244,221,.75)');
+  if(i===1){
+    rect(g,399,21,22,22,'#f2f1e5');rect(g,403,17,14,30,'#f2f1e5');rect(g,408,26,5,5,'#c9d3d8');
+  }else{
+    const sx=i===3?391:404,sy=i===3?38:27,sr=i===3?17:13;
+    rect(g,sx-sr,sy-4,sr*2,8,'#f7d989');rect(g,sx-4,sy-sr,8,sr*2,'#f7d989');
+    rect(g,sx-sr+3,sy-sr+3,(sr-3)*2,(sr-3)*2,'#f7d989');
+  }
+  for(let b=0;b<3;b++){
+    const bx=92+b*137,by=37+b*9;
+    line(g,bx,by,bx+4,by-3,'#4e6c68',1);line(g,bx+4,by-3,bx+8,by,'#4e6c68',1);
+  }
+}
+function drawHills(g,t,i){
+  poly(g,[[0,128],[0,104],[44,91],[89,103],[132,88],[181,105],[229,94],[281,109],[335,88],[390,104],[437,91],[480,106],[480,145]],t.hill2);
+  poly(g,[[0,140],[0,119],[48,108],[98,120],[148,103],[209,121],[269,108],[324,122],[377,105],[431,119],[480,107],[480,151]],t.hill);
+  rect(g,0,137,W,13,t.grassDark);
+}
+function drawGround(g,t,i){
+  rect(g,0,145,W,H-145,t.grass);
+  const r=seeded(310+i*71);
+  for(let n=0;n<260;n++){
+    const x=Math.floor(r()*W),y=150+Math.floor(r()*(H-150));
+    const c=r()>.55?t.grassDark:'rgba(232,224,164,.18)';
+    rect(g,x,y,1+(r()>.8?1:0),1,c);
+    if(r()>.87){rect(g,x,y-2,1,2,t.grassDark);rect(g,x+2,y-1,1,2,t.grassDark)}
+  }
+  if(i===1){
+    for(let n=0;n<70;n++){const x=r()*W,y=150+r()*118;rect(g,x,y,2+r()*5,1,'rgba(243,247,240,.55)')}
+  }else if(i===2||i===3){
+    for(let n=0;n<34;n++){const x=r()*W,y=152+r()*112;rect(g,x,y,1,1,n%3?'#e5b6bd':'#f1d67a')}
+  }
+}
+function drawPaths(g,t,i){
+  rect(g,214,130,52,140,t.pathDark);rect(g,216,130,48,140,t.path);
+  rect(g,0,182,480,30,t.pathDark);rect(g,0,184,480,26,t.path);
+  rect(g,28,194,102,22,t.pathDark);rect(g,30,196,98,18,t.path);
+  rect(g,350,192,100,24,t.pathDark);rect(g,352,194,96,20,t.path);
+  const r=seeded(44+i);
+  for(let y=136;y<268;y+=16)for(let x=219;x<264;x+=15)if(r()>.2)rect(g,x,y,11,1,'rgba(121,102,70,.25)');
+  for(let x=4;x<480;x+=18)for(let y=188;y<208;y+=10)if(r()>.25)rect(g,x,y,12,1,'rgba(121,102,70,.22)');
+  for(let y=132;y<270;y+=12){rect(g,213,y,2,7,t.grassDark);rect(g,265,y,2,7,t.grassDark)}
+  for(let x=0;x<480;x+=14){rect(g,x,181,9,2,t.grassDark);rect(g,x,211,9,2,t.grassDark)}
+}
+function drawWindow(g,x,y,w,h,lit,i){
+  rect(g,x-2,y-2,w+4,h+4,tTrim(i));
+  rect(g,x,y,w,h,lit?'#e9c76e':'#678894');
+  rect(g,x+1,y+1,w-2,3,lit?'#f7df91':'#8eb1b8');
+  rect(g,x+Math.floor(w/2),y,2,h,tTrim(i));
+  rect(g,x,y+Math.floor(h/2),w,2,tTrim(i));
+  if(lit)rect(g,x+3,y+h-3,2,2,'#fff1b5');
+}
+function tTrim(i){return YEARS[i].theme.trim}
+function drawMainHall(g,t,i){
+  const x=184,y=72,w=132,h=88;
+  rect(g,x-5,y+h-4,w+10,10,'rgba(31,54,35,.24)');
+  rect(g,x+4,y+20,w-8,h-20,t.wall);
+  for(let by=y+27;by<y+h-8;by+=8){line(g,x+6,by,x+w-6,by,'rgba(118,81,53,.14)',1);for(let bx=x+8+(by%16?7:0);bx<x+w-8;bx+=14)rect(g,bx,by,1,5,'rgba(118,81,53,.1)')}
+  rect(g,x-8,y-1,w+16,8,t.roof);rect(g,x-4,y-7,w+8,7,t.roof);
+  for(let rx=x-4;rx<x+w+4;rx+=8){rect(g,rx,y-7,1,7,'rgba(68,43,30,.18)');rect(g,rx+3,y-1,1,5,'rgba(68,43,30,.16)')}
+  poly(g,[[x+43,y-6],[x+66,y-24],[x+89,y-6]],t.roof);
+  rect(g,x+61,y-30,10,13,t.wall);rect(g,x+59,y-32,14,4,t.roof);
+  rect(g,x+58,y-21,16,16,t.trim);rect(g,x+61,y-18,10,10,'#f3e6c5');
+  line(g,x+66,y-19,x+66,y-13,'#5d6557',1);line(g,x+62,y-16,x+70,y-16,'#5d6557',1);
+  for(let col=0;col<4;col++)for(let row=0;row<2;row++)drawWindow(g,x+15+col*28,y+29+row*25,15,15,((col+row+i)%3===0),i);
+  rect(g,x+52,y+h-31,28,33,'#70563d');rect(g,x+55,y+h-28,22,30,'#9b7650');rect(g,x+65,y+h-22,3,3,'#f1d16f');
+  rect(g,x+45,y+h-36,42,7,t.trim);rect(g,x+40,y+h-29,52,6,t.trim);
+  rect(g,x+34,y+9,64,15,'#6b5139');rect(g,x+37,y+11,58,11,t.trim);pixelText(g,YEARS[i].sign,x+66,y+17,8,'#4c5c46');
+  rect(g,x+18,y+h-4,w-36,4,'rgba(255,255,255,.2)');
+  if(i===0){
+    rect(g,x+15,y+47,102,13,'#bd6544');rect(g,x+18,y+49,96,9,'#f0d8a5');pixelText(g,YEARS[i].banner,x+66,y+54,7,'#9c5539');
+  }else if(i===1){
+    rect(g,x+15,y+47,102,13,'#718999');rect(g,x+18,y+49,96,9,'#edf1ea');pixelText(g,YEARS[i].banner,x+66,y+54,7,'#5d7481');
+  }else if(i===2){
+    rect(g,x+15,y+47,102,13,'#4e8378');rect(g,x+18,y+49,96,9,'#e6efcf');pixelText(g,YEARS[i].banner,x+66,y+54,7,'#3f7069');
+  }else{
+    rect(g,x+15,y+47,102,13,'#b55e42');rect(g,x+18,y+49,96,9,'#fff0c9');pixelText(g,YEARS[i].banner,x+66,y+54,7,'#9c5037');
+  }
+}
+function drawDorm(g,t,i){
+  const x=26,y=118,w=96,h=66;
+  rect(g,x-3,y+h-2,w+6,7,'rgba(31,54,35,.22)');
+  rect(g,x+3,y+14,w-6,h-14,t.wall);
+  rect(g,x-4,y+4,w+8,12,t.roof);rect(g,x,y,w,7,t.roof);
+  for(let rx=x;rx<x+w;rx+=8)rect(g,rx,y+4,1,7,'rgba(58,49,36,.18)');
+  for(let col=0;col<3;col++)for(let row=0;row<2;row++)drawWindow(g,x+10+col*29,y+23+row*22,15,13,((col*2+row+i)%3!==0),i);
+  rect(g,x+41,y+h-23,16,25,'#76573e');rect(g,x+44,y+h-20,10,22,'#a07850');
+  rect(g,x+8,y+h-4,w-16,4,'rgba(255,255,255,.16)');
+  pixelText(g,'松竹苑',x+w/2,y+12,7,t.trim);
+  if(i===1){rect(g,x-4,y+1,w+8,4,'#edf2ec');rect(g,x+8,y-2,20,3,'#edf2ec');rect(g,x+65,y-2,18,3,'#edf2ec')}
+}
+function drawCafe(g,t,i){
+  const x=366,y=118,w=92,h=62;
+  rect(g,x-3,y+h-2,w+6,7,'rgba(31,54,35,.22)');
+  rect(g,x+3,y+12,w-6,h-12,t.wall);rect(g,x-4,y+3,w+8,11,t.roof);
+  for(let col=0;col<2;col++)drawWindow(g,x+11+col*40,y+24,20,17,true,i);
+  rect(g,x+36,y+h-22,20,24,'#76573e');rect(g,x+39,y+h-19,14,21,'#aa8053');
+  rect(g,x-3,y+12,w+6,8,'#e8d3a3');
+  for(let ax=x-3;ax<x+w+3;ax+=12)rect(g,ax,y+12,6,8,i%2?'#b85e42':'#d77c42');
+  rect(g,x-3,y+19,w+6,3,'#8e4c36');
+  pixelText(g,'禾禾食堂',x+w/2,y+8,7,t.trim);
+  rect(g,x+73,y-9,8,18,'#8c7255');rect(g,x+71,y-12,12,5,'#5d5b49');
+  if(i===1||i===3){rect(g,x+75,y-20,4,4,'rgba(240,240,223,.55)');rect(g,x+71,y-27,9,5,'rgba(240,240,223,.32)')}
+}
+function drawPond(g,t,i){
+  const x=70,y=206,w=100,h=54;
+  poly(g,[[x+9,y],[x+77,y],[x+91,y+7],[x+99,y+18],[x+94,y+37],[x+77,y+49],[x+22,y+51],[x+5,y+39],[x,y+19]],t.waterDark);
+  poly(g,[[x+12,y+4],[x+75,y+4],[x+87,y+11],[x+94,y+19],[x+88,y+34],[x+73,y+44],[x+26,y+46],[x+10,y+35],[x+5,y+19]],t.water);
+  if(i===1){
+    poly(g,[[x+12,y+4],[x+75,y+4],[x+87,y+11],[x+94,y+19],[x+88,y+34],[x+73,y+44],[x+26,y+46],[x+10,y+35],[x+5,y+19]],'#dbe9e8');
+    line(g,x+20,y+14,x+57,y+35,'#a8c5cc',1);line(g,x+74,y+14,x+43,y+41,'#b9d1d4',1);line(g,x+35,y+5,x+49,y+19,'#a8c5cc',1);
+  }else{
+    for(let n=0;n<8;n++)rect(g,x+12+n*10,y+12+(n%3)*10,7+(n%2)*4,1,'rgba(235,245,222,.38)');
+    rect(g,x+25,y+30,14,4,'#5c8d56');rect(g,x+28,y+27,8,3,'#6f9f62');
+    rect(g,x+67,y+18,11,3,'#5c8d56');
+    if(i===2){rect(g,x+60,y+26,4,4,'#efb8c4');rect(g,x+66,y+29,4,4,'#f4ccd2')}
+  }
+  rect(g,x-2,y+43,15,7,'#87987b');rect(g,x+86,y+42,15,8,'#87987b');
+  rect(g,x+15,y-2,10,5,'#79905e');rect(g,x+26,y-5,7,8,'#79905e');
+}
+function drawTree(g,x,y,s,t,i,variant=0){
+  rect(g,x+5*s,y+20*s,5*s,15*s,'#705337');rect(g,x+3*s,y+30*s,9*s,3*s,'#5c4430');
+  rect(g,x-3*s,y+35*s,18*s,4*s,'rgba(31,54,35,.18)');
+  if(i===1){
+    line(g,x+7*s,y+18*s,x+2*s,y+8*s,'#705337',2*s);line(g,x+7*s,y+18*s,x+14*s,y+5*s,'#705337',2*s);
+    line(g,x+4*s,y+12*s,x-1*s,y+7*s,'#705337',1*s);line(g,x+11*s,y+11*s,x+18*s,y+8*s,'#705337',1*s);
+    rect(g,x-2*s,y+5*s,21*s,4*s,'#e8efea');rect(g,x+1*s,y+2*s,14*s,4*s,'#f4f7f2');
+  }else{
+    const colors=[t.leaf,t.leaf2,t.leaf3];
+    const r=seeded(x*17+y*31+variant*7+i);
+    for(let c=0;c<7;c++){
+      const cx=x+(r()-.5)*22*s,cy=y+(r()-.5)*15*s,rx=(5+r()*6)*s,ry=(4+r()*4)*s;
+      rect(g,cx-rx,cy-ry,rx*2,ry*2,colors[c%3]);
+      rect(g,cx-rx+2,cy-ry-2,rx*2-4,3,colors[(c+1)%3]);
+    }
+    rect(g,x+4*s,y+14*s,6*s,7*s,'#597147');
+  }
+}
+function drawBush(g,x,y,t,i){
+  rect(g,x,y+5,20,7,t.grassDark);rect(g,x+3,y+1,14,7,t.leaf3);
+  rect(g,x+6,y+3,4,3,i===2?'#f3c3cd':'#9eb96d');
+}
+function drawFlowerBed(g,x,y,t,i){
+  rect(g,x,y,38,10,'#8c7151');rect(g,x+2,y-2,34,8,t.grassDark);
+  for(let n=0;n<9;n++){
+    const fx=x+4+n*4,fy=y-3-(n%2)*2;
+    const c=i===1?'#f1f2e8':i===2?'#e8a2b4':i===3?'#f1ce68':'#e8b14f';
+    rect(g,fx,fy,2,3,'#5b7c48');rect(g,fx-1,fy-2,4,3,c);rect(g,fx,fy-3,2,4,c);
+  }
+}
+function drawBench(g,x,y,t){
+  rect(g,x,y+6,31,4,'#8b6545');rect(g,x+3,y+10,3,7,'#6c5138');rect(g,x+25,y+10,3,7,'#6c5138');
+  rect(g,x,y+1,31,4,'#aa7d52');rect(g,x+2,y-2,27,3,'#b98b5b');
+}
+function drawLamp(g,x,y,t,i){
+  rect(g,x,y-20,2,22,'#4c5c4d');rect(g,x-4,y-23,10,3,'#3e4e40');rect(g,x-3,y-20,8,8,'#e7c96f');
+  rect(g,x-2,y-19,6,6,'#f7e4a0');
+  if(i===1||i===3){
+    const glow=g.createRadialGradient(x+1,y-16,2,x+1,y-16,22);
+    glow.addColorStop(0,'rgba(255,222,129,.36)');glow.addColorStop(1,'rgba(255,222,129,0)');
+    g.fillStyle=glow;g.fillRect(x-22,y-38,46,46);
+  }
+}
+function drawNoticeboard(g,x,y,t){
+  rect(g,x+5,y+13,3,13,'#6d5138');rect(g,x+27,y+13,3,13,'#6d5138');
+  rect(g,x,y,35,18,'#9c744d');rect(g,x+2,y+2,31,14,'#d9c39a');
+  rect(g,x+5,y+4,9,7,'#efe6ce');rect(g,x+17,y+4,12,7,'#e8d5a7');rect(g,x+8,y+12,18,2,'#b4946b');
+}
+function drawBike(g,x,y){
+  line(g,x+2,y+11,x+10,y+3,'#667d83',1);line(g,x+10,y+3,x+17,y+11,'#667d83',1);line(g,x+2,y+11,x+17,y+11,'#667d83',1);
+  line(g,x+10,y+3,x+14,y+8,'#667d83',1);line(g,x+8,y+8,x+16,y+8,'#4e6368',1);
+  rect(g,x-1,y+9,6,6,'rgba(0,0,0,.18)');rect(g,x+14,y+9,6,6,'rgba(0,0,0,.18)');
+}
+function drawArch(g,t){
+  rect(g,210,164,5,35,'#f2e5c5');rect(g,265,164,5,35,'#f2e5c5');
+  rect(g,207,158,66,7,'#b95f43');rect(g,212,155,56,4,'#e5bc66');
+  pixelText(g,'毕业快乐',240,162,7,'#fff0cc');
+  for(let x=216;x<264;x+=8){rect(g,x,168,3,6,x%16?'#d9793e':'#f3c75e')}
+}
+function drawProps(g,t,i){
+  drawNoticeboard(g,292,173,t);
+  drawBench(g,345,203,t);drawBench(g,185,214,t);
+  drawBike(g,132,193);drawBike(g,458,199);
+  drawFlowerBed(g,162,173,t,i);drawFlowerBed(g,282,173,t,i);
+  drawFlowerBed(g,160,218,t,i);drawFlowerBed(g,286,218,t,i);
+  drawLamp(g,203,184,t,i);drawLamp(g,279,184,t,i);drawLamp(g,148,207,t,i);drawLamp(g,337,207,t,i);
+  for(const [x,y,s,v] of [[20,158,1.1,1],[143,151,.9,2],[337,151,.95,3],[459,163,1.05,4],[184,229,.75,5],[306,235,.85,6],[448,231,.9,7]])drawTree(g,x,y,s,t,i,v);
+  drawBush(g,111,169,t,i);drawBush(g,330,169,t,i);drawBush(g,39,198,t,i);drawBush(g,432,174,t,i);
+  if(i===3)drawArch(g,t);
+}
+
+/* 缓存静态场景 */
+function buildScene(i){
+  const c=document.createElement('canvas');c.width=W;c.height=H;
+  const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  const t=YEARS[i].theme;
+  drawSky(g,t,i);drawHills(g,t,i);drawGround(g,t,i);drawPaths(g,t,i);
+  drawPond(g,t,i);drawMainHall(g,t,i);drawDorm(g,t,i);drawCafe(g,t,i);drawProps(g,t,i);
+  sceneCache[i]=c;
+  const r=seeded(500+i*31);
+  weather=[];
+  for(let n=0;n<42;n++)weather.push({x:r()*W,y:r()*H,v:.15+r()*.45,size:r()>.7?2:1,phase:r()*Math.PI*2,drift:(r()-.5)*.18});
+}
+YEARS.forEach((_,i)=>buildScene(i));
+
+/* ---------- 角色与天气 ---------- */
+function drawStudent(g,x,y,dir,walk,coat,skin,hair,senior=false){
+  x=Math.round(x);y=Math.round(y);
+  const step=walk?Math.floor(walk)%2:0;
+  rect(g,x-7,y+8,14,4,'rgba(26,43,28,.24)');
+  rect(g,x-5,y+4+(step?1:0),4,6,'#3c4b44');rect(g,x+2,y+4+(step?0:1),4,6,'#3c4b44');
+  rect(g,x-6,y-6,12,12,coat);rect(g,x-6,y-3,12,3,'rgba(255,255,255,.16)');
+  rect(g,x-8,y-4,3,9,coat);rect(g,x+6,y-4,3,9,coat);
+  rect(g,x-5,y-15,10,10,skin);
+  if(dir==='up'){
+    rect(g,x-5,y-15,10,7,hair);rect(g,x-5,y-9,10,2,hair);
+    rect(g,x-4,y-5,8,6,'#7f5e42');
+  }else if(dir==='left'){
+    rect(g,x-5,y-15,9,4,hair);rect(g,x-4,y-18,7,3,hair);rect(g,x-5,y-13,2,5,hair);
+    rect(g,x-4,y-10,2,2,'#2c302a');
+    rect(g,x+4,y-5,4,7,'#7f5e42');
+  }else if(dir==='right'){
+    rect(g,x-4,y-15,9,4,hair);rect(g,x-3,y-18,7,3,hair);rect(g,x+3,y-13,2,5,hair);
+    rect(g,x+2,y-10,2,2,'#2c302a');
+    rect(g,x-7,y-5,4,7,'#7f5e42');
+  }else{
+    rect(g,x-5,y-15,10,4,hair);rect(g,x-4,y-18,8,3,hair);rect(g,x-5,y-12,2,4,hair);rect(g,x+3,y-12,2,4,hair);
+    rect(g,x-3,y-10,2,2,'#2c302a');rect(g,x+2,y-10,2,2,'#2c302a');rect(g,x-1,y-7,2,1,'#b96f5d');
+    rect(g,x+4,y-4,4,7,'#7f5e42');
+  }
+  if(senior){
+    rect(g,x-7,y-19,14,3,'#26372b');rect(g,x-4,y-22,8,3,'#26372b');rect(g,x+5,y-16,2,5,'#e8bd55');
+  }
+}
+function drawNpc(g,npc,t,time){
+  const bob=reducedMotion?0:Math.round(Math.sin(time*2+npc.x)*.6);
+  drawStudent(g,npc.x,npc.y+bob,'down',0,npc.coat||'#7b8f6a','#e8b889',npc.hair||'#4b3a31');
+  if(!state.chatted[current]){
+    rect(g,npc.x-7,npc.y-31,14,11,'#fff4d8');poly(g,[[npc.x-2,npc.y-21],[npc.x+3,npc.y-21],[npc.x,npc.y-17]],'#fff4d8');
+    rect(g,npc.x-1,npc.y-29,2,5,'#9b6138');rect(g,npc.x-1,npc.y-22,2,2,'#9b6138');
+  }
+}
+function drawWeather(g,i,time){
+  const t=YEARS[i].theme;
+  for(const p of weather){
+    const y=(p.y+time*(i===1?15:i===2?8:6)*p.v)%H;
+    const x=p.x+Math.sin(time*.6+p.phase)*5;
+    if(i===0){rect(g,x,y,p.size+1,p.size,t.particle);rect(g,x+2,y-1,1,1,'#f0c15f')}
+    else if(i===1){rect(g,x,y,p.size,p.size,'rgba(247,250,244,.82)')}
+    else if(i===2){rect(g,x,y,3,2,t.particle);rect(g,x+1,y-1,1,1,'#f6d0d6')}
+    else{rect(g,x,y,p.size,p.size,'rgba(247,219,126,.52)')}
+  }
+}
+function drawMemoryMarker(g,m,y,i,time,near=false){
+  if(found(y,i))return;
+  const float=reducedMotion?0:Math.round(Math.sin(time*3+i)*2);
+  const x=m.x,my=m.y-18+float;
+  if(near){
+    const glow=g.createRadialGradient(x,my,2,x,my,17);glow.addColorStop(0,'rgba(255,226,125,.6)');glow.addColorStop(1,'rgba(255,226,125,0)');
+    g.fillStyle=glow;g.fillRect(x-18,my-18,36,36);
+  }
+  rect(g,x-2,my-7,4,14,'#c98d36');rect(g,x-7,my-2,14,4,'#c98d36');
+  rect(g,x-2,my-5,4,10,'#f3c75e');rect(g,x-5,my-2,10,4,'#f3c75e');
+  rect(g,x-1,my-4,2,8,'#fff2b5');rect(g,x-4,my-1,8,2,'#fff2b5');
+  rect(g,x-1,my-10,2,3,'#fff6cf');
+  rect(g,x-8,m.y-3,16,2,'rgba(255,231,139,.32)');
+}
+
+/* ---------- 游戏循环 ---------- */
+function canWalk(x,y){
+  if(x<16||x>W-16||y<154||y>H-14)return false;
+  const r=6;
+  for(const o of obstacles){
+    if(x+r>o.x&&x-r<o.x+o.w&&y+r>o.y&&y-r<o.y+o.h)return false;
+  }
+  return true;
+}
+function updatePlayer(dt){
+  if(dialogOpen||document.getElementById('journalOverlay').classList.contains('open')||document.getElementById('endOverlay').classList.contains('open')){player.moving=false;return}
+  let dx=0,dy=0;
+  if(keys.arrowup||keys.w)dy--;
+  if(keys.arrowdown||keys.s)dy++;
+  if(keys.arrowleft||keys.a)dx--;
+  if(keys.arrowright||keys.d)dx++;
+  if(dx||dy){
+    moveTarget=null;
+    const len=Math.hypot(dx,dy);dx/=len;dy/=len;
+    if(dx<-.1)player.dir='left';else if(dx>.1)player.dir='right';else if(dy<0)player.dir='up';else player.dir='down';
+    player.moving=true;player.walk+=dt*9;
+  }else if(moveTarget){
+    const tx=moveTarget.x-player.x,ty=moveTarget.y-player.y,d=Math.hypot(tx,ty);
+    if(d<2){moveTarget=null;player.moving=false}
+    else{
+      dx=tx/d;dy=ty/d;
+      if(Math.abs(dx)>Math.abs(dy))player.dir=dx<0?'left':'right';else player.dir=dy<0?'up':'down';
+      player.moving=true;player.walk+=dt*9;
+    }
+  }else player.moving=false;
+  const speed=76*dt;
+  const nx=player.x+dx*speed,ny=player.y+dy*speed;
+  if(canWalk(nx,player.y))player.x=nx;
+  if(canWalk(player.x,ny))player.y=ny;
+}
+function updateNearest(){
+  const y=YEARS[current];let best=null,bestD=27;
+  y.memories.forEach((m,i)=>{
+    if(found(current,i))return;
+    const d=Math.hypot(player.x-m.x,player.y-m.y);
+    if(d<bestD){bestD=d;best={kind:'memory',index:i,x:m.x,y:m.y,data:m}}
+  });
+  if(!state.chatted[current]){
+    const d=Math.hypot(player.x-y.npc.x,player.y-y.npc.y);
+    if(d<bestD){bestD=d;best={kind:'npc',x:y.npc.x,y:y.npc.y,data:y.npc}}
+  }
+  nearest=best;
+  const prompt=document.getElementById('interactPrompt');
+  if(best&&!dialogOpen){prompt.classList.add('show');document.getElementById('promptText').textContent=best.kind==='memory'?'拾取 · '+best.data.title:'交谈 · '+best.data.name}
+  else prompt.classList.remove('show');
+}
+function render(time){
+  ctx.clearRect(0,0,W,H);
+  ctx.drawImage(sceneCache[current],0,0);
+  drawWeather(ctx,current,time);
+  YEARS[current].memories.forEach((m,i)=>drawMemoryMarker(ctx,m,current,i,time,nearest&&nearest.kind==='memory'&&nearest.index===i));
+  const npc=YEARS[current].npc;
+  drawNpc(ctx,npc,YEARS[current].theme,time);
+  drawStudent(ctx,player.x,player.y,player.dir,player.moving?player.walk:0,YEARS[current].coat,YEARS[current].skin,YEARS[current].hair,current===3);
+  if(moveTarget&&!dialogOpen){
+    const pulse=reducedMotion?1:.65+Math.sin(time*6)*.25;
+    ctx.globalAlpha=pulse;rect(ctx,moveTarget.x-3,moveTarget.y-2,7,4,'#fff0a8');ctx.globalAlpha=1;
+  }
+}
+function frame(ts){
+  if(paused)return;
+  const dt=Math.min((ts-lastFrame)/1000||0,.05);lastFrame=ts;elapsed+=dt;
+  updatePlayer(dt);updateNearest();render(elapsed);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- 音效 ---------- */
+function tone(freq,duration=.08,type='square',volume=.025,delay=0){
   if(!soundOn)return;
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==='suspended')audioCtx.resume();
+    const start=audioCtx.currentTime+delay;
     const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
-    osc.type=type||'square';osc.frequency.setValueAtTime(freq||440,audioCtx.currentTime);
-    gain.gain.setValueAtTime(vol||.035,audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+(dur||.08));
-    osc.connect(gain);gain.connect(audioCtx.destination);
-    osc.start();osc.stop(audioCtx.currentTime+(dur||.08));
+    osc.type=type;osc.frequency.setValueAtTime(freq,start);
+    gain.gain.setValueAtTime(volume,start);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+    osc.connect(gain);gain.connect(audioCtx.destination);osc.start(start);osc.stop(start+duration);
   }catch(e){}
 }
-function chime(){beep(660,.09,'square',.035);setTimeout(()=>beep(880,.13,'square',.03),90)}
-
-/* 像素绘制基础 */
-function px(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
-function seedRand(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
-
-function drawSky(p,season){
-  const g=ctx.createLinearGradient(0,0,0,150);
-  g.addColorStop(0,p.skyTop);g.addColorStop(1,p.skyBot);
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,160);
-  const r=seedRand(season*97+13);
-  if(season===1){
-    for(let i=0;i<32;i++)px(r()*W,r()*110,r()<.3?2:1,1,'rgba(255,255,255,.65)');
-    px(400,22,30,30,'#eef2f4');px(404,18,22,22,'#eef2f4');
-    px(402,26,6,5,'#c9d2dc');px(414,34,4,4,'#c9d2dc');
-  }else if(season===2){
-    for(let i=0;i<7;i++){const x=20+r()*440,y=18+r()*60;px(x,y,18,5,'rgba(255,255,255,.85)');px(x+4,y-4,10,4,'rgba(255,255,255,.85)')}
-    px(56,20,11,11,'#fff4c9');
-  }else if(season===3){
-    px(396,26,28,28,'#ffe9a8');px(392,30,36,20,'#ffe9a8');px(398,32,24,16,'#fff4c4');
-    for(let i=0;i<18;i++)px(r()*W,20+r()*70,1,1,'rgba(255,246,200,.55)');
-  }else{
-    for(let i=0;i<6;i++){const x=30+r()*420,y=20+r()*62;px(x,y,20,6,'rgba(255,255,255,.8)');px(x+5,y-5,11,5,'rgba(255,255,255,.8)')}
-  }
-  const m1=season===1?'#9aabb6':season===2?'#92b49a':'#88a99a';
-  px(0,112,120,20,m1);px(70,102,90,30,m1);px(300,108,100,24,m1);px(370,96,110,36,m1);
-  px(0,128,480,18,season===1?'#849980':'#7b9a76');
-  if(season!==1){px(120,46,4,2,'#54606b');px(125,44,4,2,'#54606b');px(146,34,3,1,'#54606b');px(150,33,3,1,'#54606b')}
+function collectSound(){tone(659,.09);tone(784,.1,'square',.023,.08);tone(1046,.14,'square',.02,.16)}
+function toggleSound(){
+  soundOn=!soundOn;state.sound=soundOn;saveState();
+  const b=document.getElementById('soundButton');b.classList.toggle('off',!soundOn);b.setAttribute('aria-pressed',String(soundOn));b.setAttribute('aria-label',soundOn?'关闭音效':'开启音效');
+  if(soundOn){tone(523,.08);tone(659,.08,'square',.022,.09);tone(784,.12,'square',.02,.18)}
 }
 
-function drawGround(p,season){
-  px(0,146,W,H-146,p.grass);
-  const r=seedRand(season*331+7);
-  for(let i=0;i<95;i++)px(r()*W,150+r()*115,1,2,season===2?'#6e8d72':p.grassDark);
-  px(190,146,100,124,p.path);
-  px(180,190,120,80,p.path);
-  px(174,226,132,44,p.pathDark);
-  for(let y=150;y<270;y+=18){px(222+(y-146>44?4:0),y,2,8,p.pathDark);px(256-(y-146>44?4:0),y,2,8,p.pathDark)}
-  px(40,158,160,9,p.pathDark);px(280,164,160,9,p.pathDark);
-}
-
-function tree(x,y,size,p,season){
-  const s=size||1;
-  px(x+7*s,y+16*s,4*s,10*s,'#7d5a3f');px(x+4*s,y+14*s,10*s,3*s,'#6b4c36');
-  if(season===1){px(x,y+2*s,18*s,14*s,p.tree);px(x+4*s,y,10*s,4*s,'#b3c3bb');px(x+2*s,y+5*s,14*s,4*s,p.tree2)}
-  else if(season===3){px(x,y+2*s,18*s,14*s,p.tree);px(x+3*s,y+5*s,12*s,8*s,p.tree2);px(x+6*s,y+9*s,5*s,4*s,'#ffdf8a')}
-  else{px(x,y,18*s,16*s,p.tree);px(x+3*s,y+3*s,12*s,10*s,p.tree2);px(x+6*s,y+7*s,5*s,4*s,'#ffdf8a')}
-}
-function bush(x,y,p){px(x,y+4,18,6,p.grassDark);px(x+3,y,12,7,p.grassDark);px(x+5,y+1,4,3,'#92b06a')}
-
-function building(x,y,w,h,p,opts){
-  opts=opts||{};
-  px(x+3,y+6,w,h,p.wall);px(x,y,w,h-6,p.wall);
-  px(x-3,y-7,w+6,8,p.roof);px(x-6,y-2,w+12,4,p.roof);px(x-3,y+1,w+6,2,'rgba(0,0,0,.12)');
-  const cols=opts.cols||4,rows=opts.rows||2;
-  for(let ry=0;ry<rows;ry++)for(let cx=0;cx<cols;cx++){
-    const wx=x+9+cx*Math.floor((w-18)/cols),wy=y+12+ry*17;
-    if(wx+9>x+w-5)continue;
-    px(wx,wy,10,11,'#7b9ba6');px(wx+1,wy+1,8,4,'#a7c5c9');px(wx+4,wy,2,11,p.wall);px(wx,wy+5,10,1,p.wall);
-  }
-  const dx=x+Math.floor(w/2)-8;
-  px(dx,y+h-20,16,20,'#8a6046');px(dx+2,y+h-18,12,18,'#a87956');px(dx+9,y+h-10,2,2,'#e8c56b');
-  px(x+3,y+h-3,w-6,3,'rgba(0,0,0,.12)');
-  if(opts.sign){px(x+Math.floor(w/2)-22,y-17,44,9,'#f4ead5');px(x+Math.floor(w/2)-20,y-15,40,5,p.accent)}
-}
-
-function drawGate(p){
-  px(174,150,18,54,'#e6d6b2');px(288,150,18,54,'#e6d6b2');
-  px(170,146,26,8,p.roof);px(284,146,26,8,p.roof);
-  px(170,142,140,7,'#8c4b3c');px(174,138,132,5,p.roof);
-  px(190,142,100,4,'#e7bd63');px(206,143,68,3,'#f6dfa0');
-  for(let x=194;x<=286;x+=10){px(x,174,2,30,'#53616a');px(x,178,9,2,'#53616a')}
-  px(194,172,94,3,'#53616a');
-}
-function drawBench(x,y,p,vertical){
-  if(vertical){px(x,y,5,22,'#8a6247');px(x+18,y,5,22,'#8a6247');px(x,y+4,23,4,'#b78556');px(x,y+12,23,4,'#b78556')}
-  else{px(x,y+7,26,4,'#8a6247');px(x+3,y+11,4,8,'#8a6247');px(x+19,y+11,4,8,'#8a6247');px(x,y+3,26,4,'#b78556');px(x+2,y,22,3,'#b78556')}
-}
-function drawLake(p,season){
-  px(286,190,116,54,p.water);px(282,194,124,46,p.water);px(280,200,128,34,p.water);
-  for(let i=0;i<9;i++){const x=292+((i*37)%100),y=202+((i*13)%28);px(x,y,10,1,'rgba(255,255,255,.42)');px(x+3,y+4,6,1,'rgba(255,255,255,.3)')}
-  px(278,172,4,24,'#7d5a3f');px(264,166,30,9,season===2?'#78a45f':'#8db568');px(260,172,8,22,season===2?'#78a45f':'#8db568');px(286,172,8,18,season===2?'#78a45f':'#8db568');
-  px(302,212,13,3,'#5e8d5c');px(362,222,10,3,'#5e8d5c');
-}
-
-/* 四个场景 */
-function drawScene0(p,s,t){
-  drawSky(p,s);drawGround(p,s);
-  px(38,148,5,34,'#7d5a3f');px(78,148,5,34,'#7d5a3f');
-  px(32,138,57,18,'#9f734d');px(35,141,51,12,'#d9c79e');
-  px(39,143,16,8,'#e9e0c5');px(58,143,16,8,'#eecf87');px(39,153,35,2,'#b9a77d');
-  px(380,150,64,6,'#c05f45');px(388,156,48,24,'#f0d9a9');px(380,150,5,32,'#8c6a4e');px(440,150,5,32,'#8c6a4e');
-  px(394,160,30,8,p.accent);px(396,172,26,4,'#bd9a68');
-  building(206,88,132,60,p,{cols:5,rows:2,sign:true});
-  tree(122,150,1,p,s);tree(330,158,.85,p,s);
-  bush(150,174,p);bush(352,180,p);bush(22,192,p);
-  drawGate(p);
-  px(110,210,54,10,'#c75b45');px(113,212,48,5,'#f6dfa0');
-  px(0,146,480,2,'rgba(255,255,255,.18)');
-}
-function drawScene1(p,s,t){
-  drawSky(p,s);drawGround(p,s);
-  building(190,74,156,74,p,{cols:6,rows:2,sign:true});
-  px(184,148,168,4,'#c9b8a0');px(180,152,176,4,'#b8a88f');
-  for(let i=0;i<4;i++)px(208+i*5,148+i*5,140-i*10,5,i%2?'#c6c0b0':'#d7d1c1');
-  px(0,148,180,7,'#e9eef0');px(360,150,120,7,'#e9eef0');
-  px(30,166,46,5,'#e4e9eb');px(120,214,36,5,'#e4e9eb');px(400,206,50,5,'#e4e9eb');
-  tree(112,146,1,p,1);tree(366,150,.9,p,1);
-  drawBench(275,176,p,false);
-  px(58,136,3,34,'#4f5a63');px(50,132,19,4,'#4f5a63');px(52,136,15,6,'rgba(255,225,150,.5)');px(55,137,9,4,'#ffe6a0');
-  const r=seedRand(77);
-  for(let i=0;i<10;i++){const x=(r()*W+t*7)%W,y=(r()*H+t*18)%H;px(x,y,1,1,'rgba(255,255,255,.75)')}
-}
-function drawScene2(p,s,t){
-  drawSky(p,s);drawGround(p,s);drawLake(p,s);
-  building(170,80,124,66,p,{cols:4,rows:2,sign:true});
-  px(24,178,58,14,'#9a7b56');px(28,174,50,8,'#7d9c5d');
-  for(let i=0;i<9;i++)px(30+i*5,174+(i%3)*3,2,2,['#e7a3b5','#f0c25e','#efe7d0'][i%3]);
-  tree(108,150,1,p,s);tree(336,160,.9,p,s);
-  const r=seedRand(22);
-  for(let i=0;i<14;i++)px((r()*W+t*4)%W,(r()*H+t*9)%H,2,2,'rgba(238,170,185,.8)');
-  drawBench(286,178,p,false);
-}
-function drawScene3(p,s,t){
-  drawSky(p,s);drawGround(p,s);
-  building(196,80,150,70,p,{cols:5,rows:2,sign:true});
-  px(216,66,110,12,'#f1dfb4');px(224,68,94,4,p.accent);
-  tree(96,150,1,p,s);tree(128,158,.85,p,s);tree(352,154,1,p,s);tree(384,162,.8,p,s);
-  drawBench(308,180,p,false);
-  const r=seedRand(91);
-  for(let i=0;i<18;i++)px((r()*W+t*3)%W,(r()*H+t*7)%H,2,2,i%2?'#e3a447':'#f0c86e');
-  px(118,132,72,13,'#b9533e');px(122,135,64,7,'#f6e2ab');px(126,137,56,3,p.accent);
-  px(154,145,2,21,'#7d5a3f');px(154,145,1,16,'#7d5a3f');
-}
-
-/* 角色与高亮 */
-function drawShards(year,t){
-  const data=YEARS[year];
-  data.shards.forEach((sh,i)=>{
-    if(isFound(year,i))return;
-    const y=sh.y+Math.sin(t*3+i)*2;
-    ctx.globalAlpha=.22+Math.sin(t*5+i)*.08;px(sh.x-7,y-7,14,14,'#fff1b0');ctx.globalAlpha=1;
-    px(sh.x-3,y-3,6,6,'#c98a32');px(sh.x-4,y-2,8,4,'#f1bc58');
-    px(sh.x-2,y-5,4,10,'#f1bc58');px(sh.x-1,y-4,2,8,'#fff3c4');px(sh.x-1,y-8,2,2,'#fff8d8');
+/* ---------- UI ---------- */
+function refreshHUD(){
+  const y=YEARS[current];
+  document.getElementById('memoryStat').textContent=totalFound()+' / 12';
+  document.getElementById('bondStat').textContent=bondCount()+' / 4';
+  document.getElementById('seasonGlyph').textContent=y.season;
+  document.getElementById('seasonMeta').textContent=y.meta;
+  document.getElementById('seasonValue').textContent=y.date;
+  document.getElementById('weatherNote').innerHTML=y.weather+'<br>'+y.time;
+  document.getElementById('questKicker').textContent='CHAPTER 0'+(current+1)+' / '+y.english;
+  document.getElementById('questTitle').textContent=y.title;
+  document.getElementById('questTagline').textContent=y.tagline;
+  document.getElementById('questList').innerHTML=y.memories.map((m,i)=>'<li class="quest-item'+(found(current,i)?' done':'')+'"><span class="quest-box"></span><span>'+escapeHtml(m.title)+'</span></li>').join('');
+  document.getElementById('questNpc').textContent=(state.chatted[current]?'✓ ':'○ ')+'和'+y.npc.name.split(' · ')[0]+'聊聊';
+  document.querySelectorAll('.year-button').forEach((b,i)=>{
+    b.classList.toggle('active',i===current);b.setAttribute('aria-current',i===current?'true':'false');
+    b.querySelector('.year-count').textContent=yearCount(i)+' / 3';
   });
-  const spot=data.spot;
-  if(!state.chatted[year]){
-    const sy=spot.y+Math.sin(t*2.4+1)*1.5;
-    ctx.globalAlpha=.18+Math.sin(t*3)*.07;px(spot.x-10,sy-12,20,20,'#d8783f');ctx.globalAlpha=1;
-    px(spot.x-2,sy-2,4,4,'#d8783f');px(spot.x-1,sy-5,2,6,'#f1bc58');px(spot.x-4,sy-3,8,2,'#f1bc58');
-  }
 }
-function drawPlayer(t){
-  const x=Math.round(pos.x),y=Math.round(pos.y);
-  const step=moving?Math.floor(t*10)%2:0;
-  const bobY=moving?Math.round(Math.sin(t*20)):0;
-  ctx.globalAlpha=.22;px(x-7,y+8,14,4,'#20283a');ctx.globalAlpha=1;
-  px(x-5,y+4+(step?1:0),4,5,'#3c4b63');px(x+2,y+4+(step?0:1),4,5,'#3c4b63');
-  const coats=['#d8783f','#6a7fa6','#5b9168','#c49b48'];
-  px(x-6,y-5+bobY,12,11,coats[current]);px(x-6,y-2+bobY,12,3,'rgba(255,255,255,.18)');
-  px(x-8,y-3+bobY,3,8,coats[current]);px(x+6,y-3+bobY,3,8,coats[current]);
-  px(x-5,y-15+bobY,10,10,'#e8b889');px(x-5,y-15+bobY,10,3,'#3b2c25');px(x-4,y-18+bobY,8,3,'#3b2c25');
-  if(facing==='up'){px(x-3,y-11+bobY,2,2,'#3b2c25');px(x+2,y-11+bobY,2,2,'#3b2c25')}
-  else if(facing==='left')px(x-3,y-11+bobY,2,2,'#3b2c25');
-  else if(facing==='right')px(x+2,y-11+bobY,2,2,'#3b2c25');
-  else{px(x-3,y-11+bobY,2,2,'#3b2c25');px(x+2,y-11+bobY,2,2,'#3b2c25');px(x-1,y-8+bobY,2,1,'#b9705e')}
-  if(facing==='up')px(x-4,y-4+bobY,8,6,'#8a6046');else px(x+5,y-3+bobY,4,8,'#8a6046');
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(message){
+  const stack=document.getElementById('toastStack'),el=document.createElement('div');el.className='toast';el.textContent=message;stack.appendChild(el);
+  setTimeout(()=>el.remove(),2800);
 }
-function drawInteractionPrompt(){
-  if(!nearItem)return;
-  const label=nearItem.kind==='shard'?'按 E 拾取记忆':'按 E 交谈';
-  ctx.font='bold 11px "Microsoft YaHei",sans-serif';
-  const w=ctx.measureText(label).width+14;
-  const x=clamp(nearItem.x-w/2,4,W-w-4),y=clamp(nearItem.y-34,4,H-24);
-  px(x,y,w,18,'#20283a');px(x+2,y+2,w-4,14,'#f4ead5');
-  ctx.fillStyle='#20283a';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(label,x+7,y+9);
+function showYearIntro(){
+  const y=YEARS[current],el=document.getElementById('yearIntro');
+  document.getElementById('introKicker').textContent='YEAR 0'+(current+1)+' · '+y.english;
+  document.getElementById('introTitle').textContent=y.short+' · '+y.season;
+  document.getElementById('introSub').textContent=y.title+' — '+y.tagline;
+  el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1250);
 }
-function drawScene(){
-  const Y=YEARS[current],p=Y.palette;
-  [drawScene0,drawScene1,drawScene2,drawScene3][current](p,current,animT);
-  drawShards(current,animT);drawPlayer(animT);drawInteractionPrompt();
-  const vg=ctx.createRadialGradient(W/2,H/2,100,W/2,H/2,300);
-  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(32,40,58,.18)');
-  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+function switchYear(i){
+  if(i<0||i>3||i===current)return;
+  const token=++switchToken;
+  const intro=document.getElementById('yearIntro');intro.classList.add('show');
+  setTimeout(()=>{
+    if(token!==switchToken)return;
+    current=i;state.year=i;saveState();
+    player.x=YEARS[i].start.x;player.y=YEARS[i].start.y;player.dir='down';moveTarget=null;nearest=null;
+    refreshHUD();showYearIntro();
+  },220);
 }
 
-/* 交互 */
-const keys={};
+/* ---------- 对话框 ---------- */
+function drawPortrait(person,npc=false){
+  const c=document.getElementById('portraitCanvas'),g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  const coat=npc?'#7b8f6a':YEARS[current].coat,hair=npc?'#4b3a31':YEARS[current].hair;
+  rect(g,0,0,68,68,'#9bb181');rect(g,0,54,68,14,'#75915e');
+  rect(g,19,49,31,19,coat);rect(g,25,41,20,16,YEARS[current].skin);
+  rect(g,23,36,24,8,hair);rect(g,21,40,5,12,hair);rect(g,44,40,5,12,hair);
+  rect(g,29,47,3,3,'#293029');rect(g,39,47,3,3,'#293029');rect(g,32,54,7,2,'#b66f5e');
+  rect(g,24,59,21,3,'rgba(255,255,255,.18)');
+  if(current===3){rect(g,20,31,30,5,'#26372b');rect(g,29,25,12,6,'#26372b');rect(g,46,36,2,8,'#e8bd55')}
+}
+function typeText(text,done){
+  const el=document.getElementById('dialogText');el.textContent='';dialogTyping=true;
+  let i=0;clearInterval(typeTimer);
+  typeTimer=setInterval(()=>{
+    i+=2;el.textContent=text.slice(0,i);
+    if(i>=text.length){clearInterval(typeTimer);dialogTyping=false;if(done)done()}
+  },reducedMotion?1:24);
+}
+function openDialog(name,text,reward='',onDone=null){
+  dialogOpen=true;dialogDone=onDone;
+  document.getElementById('dialogName').textContent=name;
+  document.getElementById('dialogReward').textContent=reward;
+  drawPortrait(name,true);
+  document.getElementById('dialogBox').classList.add('open');
+  document.getElementById('interactPrompt').classList.remove('show');
+  typeText(text);
+}
+function finishTyping(){
+  if(!dialogTyping)return false;
+  clearInterval(typeTimer);dialogTyping=false;
+  document.getElementById('dialogText').textContent=currentDialogText;
+  return true;
+}
+let currentDialogText='';
+function advanceDialog(){
+  if(!dialogOpen)return;
+  if(dialogTyping){
+    clearInterval(typeTimer);dialogTyping=false;document.getElementById('dialogText').textContent=currentDialogText;return;
+  }
+  document.getElementById('dialogBox').classList.remove('open');dialogOpen=false;
+  const fn=dialogDone;dialogDone=null;if(fn)fn();
+}
+function interact(){
+  if(dialogOpen){advanceDialog();return}
+  updateNearest();
+  if(!nearest){toast('走近发光的地点，再按 E 互动。');return}
+  if(nearest.kind==='memory'){
+    const i=nearest.index,m=nearest.data;state.found[idx(current,i)]=true;saveState();collectSound();
+    currentDialogText=m.text;
+    openDialog('记忆碎片 · '+m.title,m.text,'✦ 获得第 '+(totalFound())+' / 12 枚记忆',()=>{
+      refreshHUD();
+      if(yearCount(current)===3)toast('本学年的三枚记忆已集齐，手记页已更新。');
+      if(totalFound()===12)setTimeout(showEnd,350);
+    });
+    refreshHUD();
+  }else{
+    const npc=nearest.data;state.chatted[current]=true;saveState();tone(523,.08,'triangle',.02);
+    currentDialogText=npc.text;
+    openDialog(npc.name,npc.text,'♥ 与青禾大学的一段羁绊 +1',refreshHUD);
+    refreshHUD();
+  }
+}
+
+/* ---------- 手记与毕业 ---------- */
+function buildJournal(){
+  document.getElementById('journalProgress').textContent='已收集 '+totalFound()+' / 12 枚记忆 · 羁绊 '+bondCount()+' / 4';
+  document.getElementById('viewEndButton').hidden=totalFound()<12;
+  document.getElementById('journalGrid').innerHTML=YEARS.map((y,i)=>{
+    const c=document.createElement('canvas');c.width=240;c.height=135;c.className='chapter-preview';
+    const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(sceneCache[i],0,0,240,135);
+    const entries=y.memories.map((m,j)=>'<div class="memory-entry '+(found(i,j)?'found':'locked')+'">'+escapeHtml(found(i,j)?m.title:'尚未拾取的记忆')+'</div>').join('');
+    return '<article class="chapter-card'+(yearCount(i)===3?'':' locked')+'" data-year="'+i+'" tabindex="0" role="button" aria-label="前往'+y.short+y.season+'">'+
+      '<canvas class="chapter-preview" width="240" height="135" data-preview="'+i+'"></canvas>'+
+      '<div class="chapter-title"><span>'+y.short+' · '+y.season+'</span><span class="chapter-count">'+yearCount(i)+' / 3</span></div>'+
+      '<div class="chapter-theme">'+y.title+' · '+y.tagline+'</div><div class="memory-entries">'+entries+'</div></article>';
+  }).join('');
+  document.querySelectorAll('[data-preview]').forEach(c=>{
+    const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(sceneCache[Number(c.dataset.preview)],0,0,240,135);
+  });
+  document.querySelectorAll('.chapter-card').forEach(card=>{
+    const go=()=>{closeJournal();switchYear(Number(card.dataset.year))};
+    card.addEventListener('click',go);
+    card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+  });
+}
+function openJournal(){
+  buildJournal();document.getElementById('journalOverlay').classList.add('open');document.getElementById('journalClose').focus();
+}
+function closeJournal(){document.getElementById('journalOverlay').classList.remove('open');canvas.focus({preventScroll:true})}
+function showEnd(){
+  document.getElementById('endOverlay').classList.add('open');document.getElementById('endClose').focus();
+  for(let i=0;i<60;i++)particles.push({x:Math.random()*W,y:-Math.random()*H,vx:(Math.random()-.5)*18,vy:18+Math.random()*24,life:4+Math.random()*3,color:['#f3c75e','#d9793e','#8fc5c4','#d98b91'][i%4],size:i%3?2:3});
+  tone(523,.15,'triangle',.03);tone(659,.15,'triangle',.03,.14);tone(784,.15,'triangle',.03,.28);tone(1046,.3,'triangle',.03,.42);
+}
+
+/* ---------- 输入 ---------- */
 window.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+  if(document.getElementById('journalOverlay').classList.contains('open')){
+    if(k==='escape'||k==='j')closeJournal();return;
+  }
+  if(document.getElementById('endOverlay').classList.contains('open')){
+    if(k==='escape')document.getElementById('endOverlay').classList.remove('open');return;
+  }
+  if(dialogOpen){if((k==='e'||k===' '||k==='enter')&&!e.repeat)advanceDialog();return}
   if(k==='e'||k===' '){if(!e.repeat)interact();return}
+  if(k==='j'){if(!e.repeat)openJournal();return}
+  if(k==='m'){if(!e.repeat)toggleSound();return}
   if(['1','2','3','4'].includes(k)){if(!e.repeat)switchYear(Number(k)-1);return}
   keys[k]=true;
 },{passive:false});
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
-window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
-
-function movement(){
-  let dx=0,dy=0;
-  if(keys.arrowup||keys.w)dy-=1;
-  if(keys.arrowdown||keys.s)dy+=1;
-  if(keys.arrowleft||keys.a)dx-=1;
-  if(keys.arrowright||keys.d)dx+=1;
-  if(dx&&dy){dx*=.7071;dy*=.7071}
-  if(dx<0)facing='left';else if(dx>0)facing='right';else if(dy<0)facing='up';else if(dy>0)facing='down';
-  moving=!!(dx||dy);
-  pos.x=clamp(pos.x+dx*1.55,18,W-18);
-  pos.y=clamp(pos.y+dy*1.35,166,H-18);
-}
-function updateNear(){
-  const Y=YEARS[current];
-  let best=null,bestD=22;
-  Y.shards.forEach((sh,i)=>{
-    if(isFound(current,i))return;
-    const d=Math.hypot(pos.x-sh.x,pos.y-sh.y);
-    if(d<bestD){bestD=d;best={kind:'shard',index:i,x:sh.x,y:sh.y,data:sh}}
-  });
-  const sp=Y.spot;
-  if(!state.chatted[current]){
-    const d=Math.hypot(pos.x-sp.x,pos.y-sp.y);
-    if(d<bestD){bestD=d;best={kind:'spot',x:sp.x,y:sp.y,data:sp}}
-  }
-  nearItem=best;
-}
-function interact(){
-  if(!nearItem){toast('附近没有可以互动的东西，再靠近一点看看。');return}
-  if(nearItem.kind==='shard'){
-    const i=nearItem.index;
-    state.found[idx(current,i)]=true;saveState();chime();
-    const sh=nearItem.data;
-    showModal('记忆碎片 · '+sh.title,
-      '<h3>'+escapeHtml(sh.title)+'</h3><div class="dialogue">'+escapeHtml(sh.text)+'</div><p>第 '+(current+1)+' 学年的记忆已被点亮。</p>',
-      '收好',()=>{
-        const n=yearFound(current);
-        if(n===3&&!state.journalOpened[current]){
-          state.journalOpened[current]=true;saveState();openJournal(current);
-        }else if(totalFound()===12&&!state.graduated){
-          state.graduated=true;saveState();showGraduation();
-        }
-        refreshUI();
-      },'继续寻找');
-    refreshUI();
-  }else{
-    const sp=nearItem.data;
-    state.chatted[current]=true;saveState();beep(520,.09);
-    showModal(sp.title,'<h3>'+escapeHtml(sp.name)+'</h3><div class="dialogue">'+escapeHtml(sp.text)+'</div>',
-      '记在心里',()=>refreshUI(),'再逛逛');
-    refreshUI();
-  }
-}
+window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;moveTarget=null});
 canvas.addEventListener('pointerdown',e=>{
-  canvas.focus();
-  const rect=canvas.getBoundingClientRect();
-  const x=(e.clientX-rect.left)/rect.width*W,y=(e.clientY-rect.top)/rect.height*H;
-  const data=YEARS[current];
-  let target=null,bestD=18;
-  data.shards.forEach((sh,i)=>{
-    if(isFound(current,i))return;
-    const d=Math.hypot(x-sh.x,y-sh.y);
-    if(d<bestD){bestD=d;target={kind:'shard',index:i,x:sh.x,y:sh.y,data:sh}}
+  canvas.focus({preventScroll:true});
+  if(dialogOpen)return;
+  const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+  updateNearest();
+  if(nearest&&Math.hypot(x-nearest.x,y-nearest.y)<22){interact();return}
+  let target=null,best=24;
+  YEARS[current].memories.forEach((m,i)=>{
+    if(found(current,i))return;const d=Math.hypot(x-m.x,y-m.y);if(d<best){best=d;target={x:m.x,y:m.y}}
   });
-  if(!state.chatted[current]){
-    const sp=data.spot,d=Math.hypot(x-sp.x,y-sp.y);
-    if(d<bestD)target={kind:'spot',x:sp.x,y:sp.y,data:sp};
-  }
-  if(target){
-    pos.x=clamp(target.x,18,W-18);
-    pos.y=clamp(target.y,166,H-18);
-    nearItem=target;
-    interact();
-    return;
-  }
-  const d=Math.hypot(x-pos.x,y-pos.y);
-  if(d<80){
-    facing=x<pos.x?'left':'right';
-    pos.x=clamp(pos.x+(x-pos.x)*.35,18,W-18);
-    pos.y=clamp(pos.y+(y-pos.y)*.35,166,H-18);
-    beep(320,.04,'sine',.018);
-  }
+  const npc=YEARS[current].npc;if(!state.chatted[current]&&Math.hypot(x-npc.x,y-npc.y)<best){best=Math.hypot(x-npc.x,y-npc.y);target={x:npc.x,y:npc.y}}
+  moveTarget=target||{x,y};
 });
+document.querySelectorAll('.year-button').forEach(b=>b.addEventListener('click',()=>switchYear(Number(b.dataset.year))));
+document.querySelectorAll('[data-mobile-year]').forEach(b=>b.addEventListener('click',()=>{switchYear(Number(b.dataset.mobileYear));document.getElementById('gameShell').scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'center'})}));
+document.getElementById('journalButton').addEventListener('click',openJournal);
+document.getElementById('journalClose').addEventListener('click',closeJournal);
+document.getElementById('soundButton').addEventListener('click',toggleSound);
+document.getElementById('dialogNext').addEventListener('click',advanceDialog);
+document.getElementById('dialogBox').addEventListener('click',e=>{if(e.target.id==='dialogNext')return;advanceDialog()});
+document.getElementById('resetButton').addEventListener('click',()=>{
+  if(!confirm('确定要清空四年的记忆，重新开始吗？'))return;
+  state=freshState();current=0;saveState();player.x=240;player.y=226;moveTarget=null;closeJournal();refreshHUD();toast('一切从秋天的校门重新开始。');
+});
+document.getElementById('endClose').addEventListener('click',()=>{document.getElementById('endOverlay').classList.remove('open');canvas.focus()});
+document.getElementById('endJournal').addEventListener('click',()=>{document.getElementById('endOverlay').classList.remove('open');openJournal()});
+document.getElementById('viewEndButton').addEventListener('click',()=>{closeJournal();showEnd()});
+document.querySelectorAll('.touch-key').forEach(btn=>{
+  const k=btn.dataset.key;
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;btn.setPointerCapture(e.pointerId)});
+  btn.addEventListener('pointerup',e=>{e.preventDefault();keys[k]=false});
+  btn.addEventListener('pointercancel',()=>{keys[k]=false});
+});
+document.getElementById('touchAction').addEventListener('pointerdown',e=>{e.preventDefault();interact()});
 
-/* UI */
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function toast(msg){
-  const el=document.createElement('div');el.className='toast';el.textContent=msg;
-  document.getElementById('toastWrap').appendChild(el);setTimeout(()=>el.remove(),3200);
-}
-function showModal(title,html,primaryLabel,primaryFn,secondaryLabel){
-  modalMode={primary:primaryFn||null};
-  document.getElementById('modalTitle').textContent=title;
-  document.getElementById('modalBody').innerHTML=html;
-  const p=document.getElementById('modalPrimary'),s=document.getElementById('modalSecondary');
-  p.textContent=primaryLabel||'收下';s.textContent=secondaryLabel||'继续逛逛';
-  document.getElementById('modalLayer').classList.add('open');p.focus();
-}
-function closeModal(){
-  document.getElementById('modalLayer').classList.remove('open');
-  const fn=modalMode&&modalMode.primary;modalMode=null;
-  if(fn)fn();canvas.focus();
-}
-document.getElementById('modalClose').addEventListener('click',closeModal);
-document.getElementById('modalPrimary').addEventListener('click',closeModal);
-document.getElementById('modalSecondary').addEventListener('click',()=>{
-  modalMode=null;document.getElementById('modalLayer').classList.remove('open');canvas.focus();
-});
-document.getElementById('modalLayer').addEventListener('click',e=>{
-  if(e.target===document.getElementById('modalLayer')){modalMode=null;e.currentTarget.classList.remove('open');canvas.focus()}
-});
-window.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&document.getElementById('modalLayer').classList.contains('open')){
-    modalMode=null;document.getElementById('modalLayer').classList.remove('open');canvas.focus();
-  }
-});
-function switchYear(y){
-  if(y<0||y>3||y===current)return;
-  current=y;state.year=y;state.visited[y]=true;saveState();
-  pos={x:240,y:214};nearItem=null;refreshUI();
-  const Y=YEARS[y];
-  toast('来到 '+Y.short+' · '+Y.season+' —— '+Y.hint);beep(392,.08,'triangle',.028);
-}
-function openJournal(y){
-  const Y=YEARS[y];
-  const shards=Y.shards.filter((_,i)=>isFound(y,i)).map(s=>'<p>· '+escapeHtml(s.title)+'</p>').join('');
-  const chatted=state.chatted[y]?'<p>· '+escapeHtml(Y.spot.name)+'的那句话</p>':'';
-  showModal('四年手记 · '+Y.short,'<h3>'+escapeHtml(Y.season)+'</h3><p>'+escapeHtml(Y.desc)+'</p>'+shards+chatted,'合上手记',()=>refreshUI(),'继续逛逛');
-}
-function showGraduation(){
-  setTimeout(()=>{
-    showModal('毕业 · 写给十年后的自己',
-      '<h3>四年的光，都收进行囊了</h3><p>从秋天的校门到夏天的礼堂，12 枚记忆碎片串起了你在这里的日子。有人教过你坚持，也有人教过你转弯；有些问题没有答案，但它们让你成为了此刻的自己。</p><div class="dialogue">「别祝我们前程似锦，祝我们都能成为想成为的人。」</div><p>毕业快乐。下一站，由你决定。</p>',
-      '带着这些出发',()=>refreshUI(),'再逛一会儿');
-  },260);
-}
-function refreshUI(){
-  const Y=YEARS[current],total=totalFound();
-  document.getElementById('sceneLabel').textContent=Y.title;
-  document.getElementById('clockLabel').textContent='DAY '+String((current*90+yearFound(current)*11)+1).padStart(2,'0')+' · '+['08:00','14:30','20:10','18:40'][current];
-  document.getElementById('yearBadge').textContent=Y.badge;
-  document.getElementById('seasonName').textContent=Y.season;
-  document.getElementById('seasonDesc').textContent=Y.desc;
-  document.getElementById('hintBox').innerHTML='<b>今日线索：</b>'+escapeHtml(Y.hint);
-  document.getElementById('progressText').textContent=total+' / 12';
-  document.getElementById('progressFill').style.width=(total/12*100)+'%';
-  document.getElementById('objectiveList').innerHTML=Y.shards.map((s,i)=>
-    '<div class="objective'+(isFound(current,i)?' done':'')+'"><span class="check">'+(isFound(current,i)?'✓':'○')+'</span><span>'+escapeHtml(s.title)+'</span></div>'
-  ).join('')+'<div class="objective'+(state.chatted[current]?' done':'')+'"><span class="check">'+(state.chatted[current]?'✓':'○')+'</span><span>与'+escapeHtml(Y.spot.name)+'聊聊</span></div>';
-  document.getElementById('memoryList').innerHTML=state.found.map((f,i)=>'<div class="memory-pip'+(f?' found':'')+'" title="'+YEARS[Math.floor(i/3)].short+'：'+YEARS[Math.floor(i/3)].shards[i%3].title+'">'+(f?'✦':String(i+1).padStart(2,'0'))+'</div>').join('');
-  document.getElementById('journalBody').innerHTML=YEARS.map((yr,i)=>{
-    const unlocked=state.journalOpened[i];
-    return '<article class="log-card'+(unlocked?'':' locked')+'"><h4>'+yr.short+' · '+yr.season+'</h4><p>'+(unlocked?escapeHtml(yr.desc)+'<br>记忆 '+yearFound(i)+'/3':'集齐本学年 3 枚记忆碎片后解锁手记。')+'</p></article>';
-  }).join('');
-  document.getElementById('journalCount').textContent=state.journalOpened.filter(Boolean).length+' / 4 已解锁';
-  document.querySelectorAll('.year-tab').forEach((tab,i)=>{
-    tab.classList.toggle('active',i===current);
-    tab.setAttribute('aria-current',i===current?'true':'false');
-    tab.querySelector('[data-progress]').textContent=yearFound(i)+'/3';
-  });
-  const notice=document.getElementById('notice');
-  if(total===12)notice.innerHTML='<b>毕业已达成！</b> 十二枚记忆碎片全部点亮，随时可以再逛一遍校园。';
-  else if(yearFound(current)===3&&!state.journalOpened[current])notice.innerHTML='<b>本学年碎片已集齐。</b> 右侧手记已解锁。';
-  else if(nearItem)notice.innerHTML='<b>就在附近：</b>'+escapeHtml(nearItem.kind==='shard'?nearItem.data.title:nearItem.data.name)+'。按 <b>E</b> 互动。';
-  else notice.innerHTML='用 <b>方向键</b> 或 <b>WASD</b> 走动，靠近闪光处后按 <b>E</b> 互动。';
-}
-document.querySelectorAll('.year-tab').forEach(tab=>tab.addEventListener('click',()=>switchYear(Number(tab.dataset.year))));
-document.getElementById('helpBtn').addEventListener('click',()=>{
-  showModal('操作说明','<h3>在校园里走一走</h3><p>用 <b>方向键</b> 或 <b>WASD</b> 移动；靠近闪光的碎片或地点后，按 <b>E</b> 互动。也可以点击画面里的人物附近来挪动一小步。</p><p>每个学年有 3 枚记忆碎片和 1 处可交谈地点。集齐 12 枚碎片后，毕业信会自动展开。</p><p>用 <b>1</b>–<b>4</b> 键或底部标签切换学年；进度会自动保存在这台设备上。</p>','知道了',()=>refreshUI(),'先逛逛');
-});
-document.getElementById('soundBtn').addEventListener('click',e=>{
-  soundOn=!soundOn;
-  e.currentTarget.textContent=soundOn?'♪ 音效：开':'♪ 音效：关';
-  e.currentTarget.setAttribute('aria-pressed',String(soundOn));
-  if(soundOn)beep(660,.09);
-});
-document.getElementById('resetBtn').addEventListener('click',()=>{
-  showModal('重新开始？','<h3>要清空这四年的记忆吗？</h3><p>所有已收集的碎片、交谈记录和手记都会重置。此操作无法撤销。</p>','确认重置',()=>{
-    state=freshState();current=0;pos={x:240,y:212};nearItem=null;saveState();refreshUI();toast('一切从秋天的校门重新开始。');
-  },'先不要');
-});
-
-/* 主循环 */
-function frame(ts){
-  const dt=Math.min((ts-lastTime)/1000||0,.05);lastTime=ts;animT+=dt;
-  movement();updateNear();drawScene();
-  document.querySelectorAll('.year-tab').forEach((tab,i)=>{
-    const has=YEARS[i].shards.some((_,j)=>!isFound(i,j));
-    tab.style.boxShadow=has&&i!==current?'inset 0 -3px 0 var(--gold)':'none';
-  });
-  rafId=requestAnimationFrame(frame);
-}
-state.visited[current]=true;saveState();
-refreshUI();
-rafId=requestAnimationFrame(frame);
-canvas.focus({preventScroll:true});
-if(totalFound()===0&&!state.chatted.some(Boolean))setTimeout(()=>toast('欢迎来到流年校区。先去校门旁的公告栏看看吧。'),600);
+/* ---------- 启动 ---------- */
+document.getElementById('soundButton').classList.toggle('off',!soundOn);
+document.getElementById('soundButton').setAttribute('aria-pressed',String(soundOn));
+refreshHUD();showYearIntro();
+if(totalFound()===0&&bondCount()===0)setTimeout(()=>toast('用方向键 / WASD 走动，靠近发光处按 E 拾取记忆。'),700);
+requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)cancelAnimationFrame(rafId);
-  else{lastTime=performance.now();rafId=requestAnimationFrame(frame)}
+  paused=document.hidden;
+  if(!paused){lastFrame=performance.now();requestAnimationFrame(frame)}
 });
 })();
 </script>
